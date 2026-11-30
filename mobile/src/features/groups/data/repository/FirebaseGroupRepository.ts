@@ -34,7 +34,7 @@ export class FirebaseGroupRepository implements GroupRepository {
         where('memberIds', 'array-contains', authResult.data),
       );
       const snapshot = await getDocs(myQuery);
-      const groups = snapshot.docs.map((docSnap) =>
+      const groups = snapshot.docs.map(docSnap =>
         GroupModel.fromRaw(docSnap.id, docSnap.data()),
       );
       groups.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
@@ -72,7 +72,7 @@ export class FirebaseGroupRepository implements GroupRepository {
     try {
       const ref = doc(getFirestore(), 'groups', groupId);
       // Transaction + write-once rule: concurrent claimers serialize, exactly one wins.
-      const won = await runTransaction(getFirestore(), async (tx) => {
+      const won = await runTransaction(getFirestore(), async tx => {
         const snap = await tx.get(ref);
         if (!snap.exists()) {
           return false;
@@ -87,12 +87,19 @@ export class FirebaseGroupRepository implements GroupRepository {
       return ok(won);
     } catch (error) {
       return err(
-        new AppError('NETWORK_ERROR', 'Could not claim group key bootstrap', error),
+        new AppError(
+          'NETWORK_ERROR',
+          'Could not claim group key bootstrap',
+          error,
+        ),
       );
     }
   }
 
-  async createGroup(name: string, bootstrapKeyId: string): Promise<Result<Group>> {
+  async createGroup(
+    name: string,
+    bootstrapKeyId: string,
+  ): Promise<Result<Group>> {
     const authResult = await this.authRepository.ensureSignedIn();
     if (!authResult.ok) {
       return authResult;
@@ -113,6 +120,8 @@ export class FirebaseGroupRepository implements GroupRepository {
 
       return ok({
         id: docRef.id,
+        createdBy: uid,
+        sprint: null,
         name,
         memberIds: [uid],
         keyVersion: INITIAL_KEY_VERSION,
@@ -121,7 +130,9 @@ export class FirebaseGroupRepository implements GroupRepository {
       });
     } catch (error) {
       console.error('[FirebaseGroupRepository] createGroup:', error);
-      return err(new AppError('NETWORK_ERROR', 'Could not create group', error));
+      return err(
+        new AppError('NETWORK_ERROR', 'Could not create group', error),
+      );
     }
   }
 }

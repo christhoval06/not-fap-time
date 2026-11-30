@@ -38,6 +38,8 @@ export function useLeaderboardScreen() {
     showSos: () => setSosVisible(true),
     hideSos: () => setSosVisible(false),
     openProfile: () => navigation.getParent()?.navigate('Profile'),
+    openSquad: (groupId: string) =>
+      navigation.navigate('SquadDetails', { groupId }),
     openFriends: () => navigation.navigate('Friends'),
     openChallenges: () => navigation.navigate('Challenges'),
   };

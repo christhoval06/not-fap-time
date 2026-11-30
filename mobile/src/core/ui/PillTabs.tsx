@@ -6,12 +6,14 @@ interface PillOption<Value> {
   value: Value;
   label: string;
   badge?: string;
+  disabled?: boolean;
   accessibilityLabel?: string;
 }
 
 interface PillTabsProps<Value extends string> {
   options: readonly PillOption<Value>[];
-  value: Value;
+  value?: Value;
+  selectedValues?: readonly Value[];
   onChange: (value: Value) => void;
   layout?: 'fit' | 'scroll' | 'wrap';
   disabled?: boolean;
@@ -20,23 +22,31 @@ interface PillTabsProps<Value extends string> {
 export function PillTabs<Value extends string>({
   options,
   value,
+  selectedValues,
   onChange,
   layout = 'fit',
   disabled = false,
 }: PillTabsProps<Value>): React.JSX.Element {
   const { theme } = useTheme();
+  const multiple = selectedValues !== undefined;
   const items = options.map(option => {
-    const selected = option.value === value;
+    const itemDisabled = disabled || Boolean(option.disabled);
+    const selected =
+      selectedValues?.includes(option.value) ?? option.value === value;
     const color = selected
       ? theme.colors.onPrimary
       : theme.colors.textSecondary;
     return (
       <Pressable
         key={option.value}
-        accessibilityRole="tab"
+        accessibilityRole={multiple ? 'checkbox' : 'tab'}
         accessibilityLabel={option.accessibilityLabel ?? option.label}
-        accessibilityState={{ selected, disabled }}
-        disabled={disabled}
+        accessibilityState={
+          multiple
+            ? { checked: selected, disabled: itemDisabled }
+            : { selected, disabled: itemDisabled }
+        }
+        disabled={itemDisabled}
         onPress={() => onChange(option.value)}
         style={({ pressed }) => [
           styles.pill,
@@ -51,7 +61,7 @@ export function PillTabs<Value extends string>({
             backgroundColor: selected
               ? theme.colors.primary
               : theme.colors.surface,
-            opacity: pressed || disabled ? 0.7 : 1,
+            opacity: pressed || itemDisabled ? 0.7 : 1,
           },
         ]}
       >
@@ -87,7 +97,7 @@ export function PillTabs<Value extends string>({
 
   return layout === 'scroll' ? (
     <ScrollView
-      accessibilityRole="tablist"
+      accessibilityRole={multiple ? undefined : 'tablist'}
       horizontal
       showsHorizontalScrollIndicator={false}
       contentContainerStyle={rowStyle}
@@ -95,7 +105,7 @@ export function PillTabs<Value extends string>({
       {items}
     </ScrollView>
   ) : (
-    <View accessibilityRole="tablist" style={rowStyle}>
+    <View accessibilityRole={multiple ? undefined : 'tablist'} style={rowStyle}>
       {items}
     </View>
   );

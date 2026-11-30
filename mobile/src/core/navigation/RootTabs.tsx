@@ -8,7 +8,7 @@ import { CalendarScreen } from '@features/calendar/presentation/screens/Calendar
 import { StreakScreen } from '@features/streak/presentation/screens/StreakScreen';
 
 import { RanksStack, RanksStackParamList } from './RanksStack';
-import { GroupsStack } from './GroupsStack';
+import { GroupsStack, GroupsStackParamList } from './GroupsStack';
 import { ProfileStack, ProfileStackParamList } from './ProfileStack';
 
 const Tab = createBottomTabNavigator();
@@ -17,7 +17,7 @@ export type RootTabParamList = {
   Home: undefined;
   Calendar: undefined;
   Leaderboard: NavigatorScreenParams<RanksStackParamList> | undefined;
-  Groups: undefined;
+  Groups: NavigatorScreenParams<GroupsStackParamList> | undefined;
   Profile: NavigatorScreenParams<ProfileStackParamList> | undefined;
 };
 
@@ -41,9 +41,6 @@ const renderGroupsIcon = ({ color, size }: TabIconProps) => (
 const renderProfileIcon = ({ color, size }: TabIconProps) => (
   <User color={color} size={size} />
 );
-
-const renderHiddenTabButton = () => null;
-const hiddenTabItemStyle = { display: 'none' } as const;
 
 export function RootTabs(): React.JSX.Element {
   const { theme } = useTheme();
@@ -91,10 +88,6 @@ export function RootTabs(): React.JSX.Element {
         options={{
           tabBarLabel: t('tabs.groups'),
           tabBarIcon: renderGroupsIcon,
-          // Hidden from the tab bar; route stays registered so in-app links
-          // (e.g. Profile's buddy shortcut) can still navigate to it.
-          tabBarButton: renderHiddenTabButton,
-          tabBarItemStyle: hiddenTabItemStyle,
         }}
       />
       <Tab.Screen

@@ -5,6 +5,7 @@ import { useTheme } from '@core/theme';
 import { AppHeader } from '@core/ui';
 import { SosBreathingModal } from '@features/sos/presentation/components/SosBreathingModal';
 import { LeaderboardFilters } from '../components/LeaderboardFilters';
+import { SquadRankings } from '../components/SquadRankings';
 import { LeaderboardRankings } from '../components/LeaderboardRankings';
 import { useLeaderboardScreen } from '../hooks/useLeaderboardScreen';
 
@@ -36,13 +37,17 @@ export function LeaderboardScreen(): React.JSX.Element {
         onScopeChange={page.setScope}
         onMetricChange={page.setMetric}
       />
-      <LeaderboardRankings
-        scope={page.scope}
-        metric={page.metric}
-        rankings={page.rankings}
-        openFriends={page.openFriends}
-        openChallenges={page.openChallenges}
-      />
+      {page.scope === 'squads' ? (
+        <SquadRankings openSquad={page.openSquad} />
+      ) : (
+        <LeaderboardRankings
+          scope={page.scope}
+          metric={page.metric}
+          rankings={page.rankings}
+          openFriends={page.openFriends}
+          openChallenges={page.openChallenges}
+        />
+      )}
       <SosBreathingModal visible={page.sosVisible} onClose={page.hideSos} />
     </SafeAreaView>
   );

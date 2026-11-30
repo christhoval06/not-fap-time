@@ -1,4 +1,5 @@
 import { Group } from '@features/groups/domain/entities/Group';
+import { SquadSprintModel } from './SquadModels';
 
 export const GroupModel = {
   fromRaw(id: string, raw: Record<string, unknown> | undefined): Group {
@@ -17,6 +18,15 @@ export const GroupModel = {
         ? new Date(raw.createdAtMs)
         : new Date();
 
-    return { id, name, memberIds, keyVersion, keyBootstrapKeyId, createdAt };
+    return {
+      id,
+      name,
+      memberIds,
+      keyVersion,
+      keyBootstrapKeyId,
+      createdAt,
+      createdBy: typeof raw?.createdBy === 'string' ? raw.createdBy : null,
+      sprint: SquadSprintModel.toEntity(raw?.sprint),
+    };
   },
 };

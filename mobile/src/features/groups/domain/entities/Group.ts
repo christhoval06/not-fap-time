@@ -1,6 +1,10 @@
+import { SquadSprint } from './Squad';
+
 export interface Group {
   id: string;
   name: string;
+  createdBy?: string | null;
+  sprint?: SquadSprint | null;
   memberIds: string[];
   /** Current group key version; messages are encrypted with this key. */
   keyVersion: number;

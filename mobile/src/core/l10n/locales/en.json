@@ -455,7 +455,6 @@
       "standingError": "Could not load your standing.",
       "loading": "Loading rankings…",
       "error": "Could not load rankings.",
-      "squads": "Squad rankings arrive with public squads.",
       "noFriends": "Add friends to see how your streaks compare.",
       "empty": "No rankings for this metric yet."
     },
@@ -584,6 +583,119 @@
       "habitFailed": "Could not mark this habit done. Try again."
     }
   },
+  "squads": {
+    "title": "Squads & Community",
+    "search": "Search cohorts, tags, or focus areas…",
+    "discover": "Discover",
+    "noResults": "No squads match your search.",
+    "emptyDirectory": "No public squads yet.",
+    "active": {
+      "title": "Active Squads",
+      "count_one": "{{count}} Active",
+      "count_other": "{{count}} Active"
+    },
+    "manage": "Manage",
+    "manageTitle": "Manage Squad",
+    "detailsTitle": "Squad Details",
+    "enterRoom": "Enter Room",
+    "capacity": "{{count}}/{{capacity}}",
+    "counter": "{{count}}/{{limit}}",
+    "moreMembers": "+{{count}}",
+    "encryption": {
+      "badge": "E2E LOCK",
+      "note": "End-to-End Encrypted & Zero-Knowledge Cohorts"
+    },
+    "join": {
+      "notJoined": "Request to join",
+      "requested": "Requested",
+      "member": "Open",
+      "cancel": "Requested. Cancel join request"
+    },
+    "sprint": {
+      "progress": "Sprint Progress",
+      "day": "Day {{day}} / {{length}}",
+      "complete": "Sprint complete",
+      "none": "No sprint scheduled.",
+      "start_one": "Start {{count}}-day sprint",
+      "start_other": "Start {{count}}-day sprint",
+      "end": "End sprint"
+    },
+    "stats": {
+      "minimum_one": "Stats appear at {{count}} member",
+      "minimum_other": "Stats appear at {{count}} members",
+      "pending": "Stats will appear after the next update.",
+      "unavailable": "Squad stats are temporarily unavailable.",
+      "average": "Avg Streak",
+      "pulse": "Today’s Pulse",
+      "days_one": "{{count}} Day",
+      "days_other": "{{count}} Days",
+      "clean": "{{percent}}% Clean"
+    },
+    "listing": {
+      "public": "Public listing",
+      "private": "Private squad",
+      "hint": "Let signed-in members find this squad and request to join.",
+      "description": "Description",
+      "tags": "Tags",
+      "focus": "Focus area",
+      "save": "Save public listing",
+      "unpublish": "Unpublish listing"
+    },
+    "requests": {
+      "mine": "My Pending Requests",
+      "title": "Incoming Join Requests",
+      "empty": "No pending join requests.",
+      "approve": "Approve",
+      "decline": "Decline",
+      "approveHandle": "Approve request from {{handle}}",
+      "declineHandle": "Decline request from {{handle}}"
+    },
+    "ranking": {
+      "title": "Squads by Average Streak",
+      "empty": "No squads with ranked stats yet.",
+      "rank": "#{{rank}}"
+    },
+    "focus": {
+      "general": "General",
+      "noPorn": "No Porn",
+      "digitalDetox": "Digital Detox",
+      "fitness": "Fitness",
+      "mindfulness": "Mindfulness",
+      "productivity": "Productivity",
+      "faith": "Faith",
+      "recovery": "Recovery"
+    },
+    "tags": {
+      "beginners": "Beginners",
+      "veterans": "Veterans",
+      "coldPlunge": "Cold Plunge",
+      "gym": "Gym",
+      "running": "Running",
+      "reading": "Reading",
+      "meditation": "Meditation",
+      "deepWork": "Deep Work",
+      "students": "Students",
+      "fathers": "Fathers",
+      "earlyRisers": "Early Risers",
+      "nightShift": "Night Shift",
+      "spanish": "Spanish",
+      "english": "English",
+      "strict": "Strict",
+      "supportive": "Supportive"
+    },
+    "errors": {
+      "description": "Use a description of 160 characters or fewer.",
+      "tags": "Choose up to 5 different tags.",
+      "focusArea": "Choose a valid focus area.",
+      "invalid": "Check the squad details and try again.",
+      "forbidden": "You don’t have permission for this action.",
+      "missing": "This squad is no longer available.",
+      "missingRequest": "This join request is no longer pending.",
+      "full": "This squad is full.",
+      "notPublic": "This squad is no longer listed.",
+      "unavailable": "The squad information couldn’t be updated. Try again."
+    }
+  },
   "groups": {
     "subtitle": "Accountability Circles",
     "title": "Your Groups",
@@ -609,7 +721,7 @@
     "empty": "Messages are encrypted on your device before leaving it.",
     "decryptFallback": "[Encrypted on another device]",
     "loading": "Decrypting messages...",
-    "keyAwaiting": "Waiting for a member to share the encryption key with this device. Messages unlock automatically.",
+    "keyAwaiting": "Waiting for the squad key. Messages unlock automatically when a member shares it with this device.",
     "invite": {
       "cta": "Invite",
       "title": "Invite to Group",

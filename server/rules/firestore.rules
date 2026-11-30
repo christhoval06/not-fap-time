@@ -412,6 +412,38 @@ service cloud.firestore {
       allow delete: if isOwner(entryId);
     }
 
+    // Public squads: listings are written only by functions (the owner lists a
+    // squad through publishSquadListing); any member can read them.
+    match /squadDirectory/{groupId} {
+      allow read: if isSignedIn();
+      allow write: if false;
+    }
+
+    // Requests to join a public squad: {groupId}_{uid}. Visible to the
+    // requester and the squad owner, who approves via approveSquadJoinRequest
+    // or declines by deleting. ownerUid lets the owner list their requests.
+    match /squadJoinRequests/{requestId} {
+      function isRequestParty() {
+        return isSignedIn()
+          && (resource.data.uid == request.auth.uid
+            || resource.data.ownerUid == request.auth.uid);
+      }
+
+      allow read, delete: if isRequestParty();
+      allow create: if isSignedIn()
+        && request.resource.data.keys().hasOnly(
+          ['groupId', 'uid', 'ownerUid', 'handle', 'createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.groupId is string
+        && requestId == request.resource.data.groupId + '_' + request.auth.uid
+        && exists(/databases/$(database)/documents/squadDirectory/$(request.resource.data.groupId))
+        && request.resource.data.ownerUid == groupData(request.resource.data.groupId).createdBy
+        && !(request.auth.uid in groupData(request.resource.data.groupId).memberIds)
+        && request.resource.data.handle == publicHandleAfter(request.auth.uid)
+        && request.resource.data.createdAt == request.time;
+      allow update: if false;
+    }
+
     // Friend requests: {from}_{to}. Only the two people involved can see one.
     // The sender creates or cancels it, the recipient declines it (delete) or
     // accepts it through the acceptFriendRequest callable.
@@ -481,6 +513,13 @@ service cloud.firestore {
       allow update: if isSignedIn()
         && request.auth.uid in resource.data.memberIds
         && (isRename() || isKeyBootstrapClaim());
+
+      // Squad stats (average streak, today's % clean), written hourly by the
+      // refreshSquadStats function for squads of 3+ members.
+      match /stats/{docId} {
+        allow read: if isGroupMember(groupId);
+        allow write: if false;
+      }
 
       match /messages/{messageId} {
         allow read: if isGroupMember(groupId);

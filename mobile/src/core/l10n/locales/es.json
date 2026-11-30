@@ -410,7 +410,6 @@
       "standingError": "No se pudo cargar tu posición.",
       "loading": "Cargando clasificación…",
       "error": "No se pudo cargar la clasificación.",
-      "squads": "La clasificación por equipos llegará cuando haya equipos públicos.",
       "noFriends": "Añade amigos para comparar sus rachas.",
       "empty": "Aún no hay posiciones para esta métrica."
     },
@@ -539,6 +538,119 @@
       "habitFailed": "No se pudo marcar este hábito como hecho. Inténtalo de nuevo."
     }
   },
+  "squads": {
+    "title": "Equipos y comunidad",
+    "search": "Busca grupos, etiquetas o áreas de enfoque…",
+    "discover": "Descubrir",
+    "noResults": "Ningún equipo coincide con tu búsqueda.",
+    "emptyDirectory": "Todavía no hay equipos públicos.",
+    "active": {
+      "title": "Equipos activos",
+      "count_one": "{{count}} activo",
+      "count_other": "{{count}} activos"
+    },
+    "manage": "Gestionar",
+    "manageTitle": "Gestionar equipo",
+    "detailsTitle": "Detalles del equipo",
+    "enterRoom": "Entrar a la sala",
+    "capacity": "{{count}}/{{capacity}}",
+    "counter": "{{count}}/{{limit}}",
+    "moreMembers": "+{{count}}",
+    "encryption": {
+      "badge": "CIFRADO E2E",
+      "note": "Grupos con cifrado de extremo a extremo y de conocimiento cero"
+    },
+    "join": {
+      "notJoined": "Solicitar ingreso",
+      "requested": "Solicitud enviada",
+      "member": "Abrir",
+      "cancel": "Solicitud enviada. Cancelar solicitud de ingreso"
+    },
+    "sprint": {
+      "progress": "Progreso del sprint",
+      "day": "Día {{day}} / {{length}}",
+      "complete": "Sprint completado",
+      "none": "No hay ningún sprint programado.",
+      "start_one": "Iniciar sprint de {{count}} día",
+      "start_other": "Iniciar sprint de {{count}} días",
+      "end": "Finalizar sprint"
+    },
+    "stats": {
+      "minimum_one": "Las estadísticas se muestran a partir de {{count}} miembro",
+      "minimum_other": "Las estadísticas se muestran a partir de {{count}} miembros",
+      "pending": "Las estadísticas aparecerán después de la próxima actualización.",
+      "unavailable": "Las estadísticas del equipo no están disponibles por el momento.",
+      "average": "Racha promedio",
+      "pulse": "Pulso de hoy",
+      "days_one": "{{count}} día",
+      "days_other": "{{count}} días",
+      "clean": "{{percent}} % sin recaídas"
+    },
+    "listing": {
+      "public": "Listado público",
+      "private": "Equipo privado",
+      "hint": "Permite que los miembros con sesión iniciada encuentren este equipo y soliciten unirse.",
+      "description": "Descripción",
+      "tags": "Etiquetas",
+      "focus": "Área de enfoque",
+      "save": "Guardar listado público",
+      "unpublish": "Ocultar listado"
+    },
+    "requests": {
+      "mine": "Mis solicitudes pendientes",
+      "title": "Solicitudes de ingreso",
+      "empty": "No hay solicitudes pendientes.",
+      "approve": "Aprobar",
+      "decline": "Rechazar",
+      "approveHandle": "Aprobar la solicitud de {{handle}}",
+      "declineHandle": "Rechazar la solicitud de {{handle}}"
+    },
+    "ranking": {
+      "title": "Equipos por racha promedio",
+      "empty": "Todavía no hay equipos con estadísticas para la clasificación.",
+      "rank": "N.º {{rank}}"
+    },
+    "focus": {
+      "general": "General",
+      "noPorn": "Sin pornografía",
+      "digitalDetox": "Desconexión digital",
+      "fitness": "Actividad física",
+      "mindfulness": "Atención plena",
+      "productivity": "Productividad",
+      "faith": "Fe",
+      "recovery": "Recuperación"
+    },
+    "tags": {
+      "beginners": "Principiantes",
+      "veterans": "Veteranos",
+      "coldPlunge": "Baños de agua fría",
+      "gym": "Gimnasio",
+      "running": "Correr",
+      "reading": "Lectura",
+      "meditation": "Meditación",
+      "deepWork": "Trabajo concentrado",
+      "students": "Estudiantes",
+      "fathers": "Padres",
+      "earlyRisers": "Madrugadores",
+      "nightShift": "Turno nocturno",
+      "spanish": "Español",
+      "english": "Inglés",
+      "strict": "Estricto",
+      "supportive": "De apoyo"
+    },
+    "errors": {
+      "description": "Usa una descripción de hasta 160 caracteres.",
+      "tags": "Elige hasta 5 etiquetas distintas.",
+      "focusArea": "Elige un área de enfoque válida.",
+      "invalid": "Revisa los datos del equipo e inténtalo de nuevo.",
+      "forbidden": "No tienes permiso para realizar esta acción.",
+      "missing": "Este equipo ya no está disponible.",
+      "missingRequest": "Esta solicitud de ingreso ya no está pendiente.",
+      "full": "El equipo está lleno.",
+      "notPublic": "Este equipo ya no está en el directorio.",
+      "unavailable": "No se pudo actualizar la información del equipo. Inténtalo de nuevo."
+    }
+  },
   "groups": {
     "subtitle": "Círculos de apoyo",
     "title": "Tus grupos",
@@ -565,7 +677,7 @@
     "empty": "Los mensajes se cifran en tu dispositivo antes de salir de él.",
     "decryptFallback": "[Cifrado en otro dispositivo]",
     "loading": "Descifrando mensajes...",
-    "keyAwaiting": "Esperando que un miembro comparta la clave de cifrado con este dispositivo. Los mensajes se desbloquean automáticamente.",
+    "keyAwaiting": "Esperando la clave del equipo. Los mensajes se desbloquearán cuando un miembro la comparta con este dispositivo.",
     "invite": {
       "cta": "Invitar",
       "title": "Invitar al grupo",

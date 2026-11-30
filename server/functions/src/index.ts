@@ -39,3 +39,11 @@ export {acceptGroupInvite, createGroupInvite} from "./callable/groupInvites";
 export {onStreakWrittenAdvanceChallenges} from "./triggers/challengeProgress";
 export {logDailyChallengeDone} from "./callable/challenges";
 export {acceptFriendRequest, removeFriend} from "./callable/friends";
+export {
+  approveSquadJoinRequest,
+  publishSquadListing,
+  setSquadSprint,
+  unpublishSquadListing,
+} from "./callable/squads";
+export {onGroupWrittenSyncDirectory} from "./triggers/squadDirectorySync";
+export {refreshSquadStats} from "./scheduled/squadStats";

@@ -1,3 +1,4 @@
+import { buildAnonymousHandle } from '../../domain/entities/AnonymousHandle';
 import {
   LeaderboardMirrorSources,
   readLeaderboardMirrors,
@@ -7,10 +8,7 @@ import { LeaderboardStats } from '@features/leaderboard/domain/entities/Leaderbo
 import { PublicAvatarModel } from '@features/profile/data/models/PublicAvatarModel';
 import { DEFAULT_AVATAR } from '@features/profile/domain/entities/Avatar';
 
-/** Default pseudonym for members without a username. Mirrors firestore.rules. */
-export function buildAnonymousHandle(uid: string): string {
-  return `Vanguard-${uid.slice(0, 4).toUpperCase()}`;
-}
+export { buildAnonymousHandle } from '../../domain/entities/AnonymousHandle';
 
 /** Fields written to leaderboard/{uid}; `updatedAt` is added as a server timestamp. */
 export interface LeaderboardEntryDto

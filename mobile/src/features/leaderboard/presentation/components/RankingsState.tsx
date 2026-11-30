@@ -10,17 +10,12 @@ import {
 } from '@core/ui';
 
 type Props = {
-  state:
-    | 'loading'
-    | 'error'
-    | 'standingError'
-    | 'squads'
-    | 'noFriends'
-    | 'empty';
+  state: 'loading' | 'error' | 'standingError' | 'noFriends' | 'empty';
+  message?: string;
   onPress?: () => void;
 };
 
-export function RankingsState({ state, onPress }: Props) {
+export function RankingsState({ state, message, onPress }: Props) {
   const { theme } = useTheme();
   const { t } = useTranslation();
   if (state === 'loading') {
@@ -42,7 +37,7 @@ export function RankingsState({ state, onPress }: Props) {
         accessibilityLiveRegion="polite"
         style={[theme.typography.body, { color: theme.colors.textSecondary }]}
       >
-        {t(`leaderboard.states.${state}`)}
+        {message ?? t(`leaderboard.states.${state}`)}
       </Text>
       {onPress ? (
         <AppButton

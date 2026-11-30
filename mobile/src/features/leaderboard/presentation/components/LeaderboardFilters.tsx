@@ -46,15 +46,17 @@ export function LeaderboardFilters({
           };
         })}
       />
-      <PillTabs
-        value={metric}
-        onChange={onMetricChange}
-        layout="scroll"
-        options={METRICS.map(value => ({
-          value,
-          label: t(`leaderboard.metrics.${value}`),
-        }))}
-      />
+      {scope !== 'squads' ? (
+        <PillTabs
+          value={metric}
+          onChange={onMetricChange}
+          layout="scroll"
+          options={METRICS.map(value => ({
+            value,
+            label: t(`leaderboard.metrics.${value}`),
+          }))}
+        />
+      ) : null}
     </View>
   );
 }
