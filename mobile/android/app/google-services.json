@@ -1,0 +1,62 @@
+{
+  "project_info": {
+    "project_number": "163452736659",
+    "project_id": "not-fap-time",
+    "storage_bucket": "not-fap-time.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:163452736659:android:e563215a03bef80d47a966",
+        "android_client_info": {
+          "package_name": "dev.christhoval.apps.notfap"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "163452736659-km2eaq9pii8hflmir31hkfpst31fau2u.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "dev.christhoval.apps.notfap",
+            "certificate_hash": "86ef245044de251d0554549814c1898441c653cf"
+          }
+        },
+        {
+          "client_id": "163452736659-m14tkmgfh15rmi9uqd3l5adbk1b9dcid.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "dev.christhoval.apps.notfap",
+            "certificate_hash": "5e8f16062ea3cd2c4a0d547876baa6f38cabf625"
+          }
+        },
+        {
+          "client_id": "163452736659-12m5kk4tv2o7urp70h6o734jodcd5a17.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDkTbkf0OgPTgnWJgUQYscnf7GYbPGf5Mw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "163452736659-12m5kk4tv2o7urp70h6o734jodcd5a17.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "163452736659-1ov97vlrgtu1p1870h8hv4ndiq6gbm8o.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "dev.christhoval.apps.notfap"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

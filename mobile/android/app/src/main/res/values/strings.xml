@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Not Fap Time</string>
+    <string name="app_switcher_protected">Protected</string>
+    <string name="app_switcher_message">Content hidden while the app is in the background.</string>
+</resources>

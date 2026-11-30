@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Window background shown from process start until React Native paints its first frame
+  (the whole launch on Android < 12, and the gap after the system splash on Android 12+).
+  The 288dp logo size matches the Android 12+ system splash icon so there is no visible jump.
+-->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/splash_background" />
+    <item
+        android:width="288dp"
+        android:height="288dp"
+        android:gravity="center"
+        android:drawable="@mipmap/ic_launcher_foreground" />
+</layer-list>

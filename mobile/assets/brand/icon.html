@@ -1,0 +1,62 @@
+<!doctype html>
+<!--
+  Source artwork for the Not Fap Time app icon and splash logo.
+  Rendered to PNG by scripts/generate-brand-assets.sh (headless Chrome).
+
+  Modes (query string):
+    ?mode=icon  full-bleed opaque app icon (dark background)
+    ?mode=mark  transparent logo mark (splash screens, adaptive foreground)
+    ?mode=mono  single-colour mark (Android 13+ themed icon)
+
+  Colours mirror src/core/theme/themes.ts (kineticDark):
+    background #0B0E14, surfaceElevated #1E2534, primary #6366F1,
+    streak #00E5A3, textPrimary #F8FAFC
+-->
+<html>
+<head>
+<meta charset="utf-8" />
+<style>
+  html, body { margin: 0; width: 1024px; height: 1024px; overflow: hidden; background: transparent; }
+  .canvas { position: relative; width: 1024px; height: 1024px; }
+  .icon .canvas {
+    background:
+      radial-gradient(circle at 50% 42%, rgba(99, 102, 241, 0.28) 0%, rgba(99, 102, 241, 0) 55%),
+      linear-gradient(160deg, #161B2A 0%, #0B0E14 70%);
+  }
+  .arc {
+    position: absolute; left: 168px; top: 168px; width: 688px; height: 688px; border-radius: 50%;
+    background: conic-gradient(from 0deg, #6366F1 0deg, #00E5A3 300deg, transparent 300deg);
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 88px), #000 calc(100% - 87px));
+            mask: radial-gradient(farthest-side, transparent calc(100% - 88px), #000 calc(100% - 87px));
+  }
+  .cap { position: absolute; width: 88px; height: 88px; border-radius: 50%; }
+  .cap.start { left: 468px; top: 168px; background: #6366F1; }
+  .cap.end { left: 208.2px; top: 318px; background: #00E5A3; box-shadow: 0 0 48px 8px rgba(0, 229, 163, 0.55); }
+  svg { position: absolute; inset: 0; }
+
+  .mono .arc { background: conic-gradient(from 0deg, #fff 0deg, #fff 300deg, transparent 300deg); }
+  .mono .cap { background: #fff; box-shadow: none; }
+</style>
+</head>
+<body>
+<div class="canvas">
+  <svg width="1024" height="1024" viewBox="0 0 1024 1024">
+    <circle id="track" cx="512" cy="512" r="300" fill="none" stroke="#1E2534" stroke-width="88" />
+  </svg>
+  <div class="arc"></div>
+  <div class="cap start"></div>
+  <div class="cap end"></div>
+  <svg width="1024" height="1024" viewBox="0 0 1024 1024">
+    <polyline points="402,578 512,468 622,578" fill="none" stroke="#F8FAFC"
+      stroke-width="76" stroke-linecap="round" stroke-linejoin="round" />
+  </svg>
+</div>
+<script>
+  var mode = new URLSearchParams(location.search).get('mode') || 'icon';
+  document.body.className = mode;
+  if (mode === 'mono') {
+    document.getElementById('track').setAttribute('stroke', 'rgba(255,255,255,0.3)');
+  }
+</script>
+</body>
+</html>

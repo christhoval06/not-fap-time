@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_switcher_protected">Protegido</string>
+    <string name="app_switcher_message">Contenido oculto mientras la app está en segundo plano.</string>
+</resources>

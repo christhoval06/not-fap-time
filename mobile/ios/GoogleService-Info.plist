@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CLIENT_ID</key>
+	<string>163452736659-1ov97vlrgtu1p1870h8hv4ndiq6gbm8o.apps.googleusercontent.com</string>
+	<key>REVERSED_CLIENT_ID</key>
+	<string>com.googleusercontent.apps.163452736659-1ov97vlrgtu1p1870h8hv4ndiq6gbm8o</string>
+	<key>API_KEY</key>
+	<string>AIzaSyB6nyWyltosVMVsyRCtnpQ1c5Tk7xL_M7Q</string>
+	<key>GCM_SENDER_ID</key>
+	<string>163452736659</string>
+	<key>PLIST_VERSION</key>
+	<string>1</string>
+	<key>BUNDLE_ID</key>
+	<string>dev.christhoval.apps.notfap</string>
+	<key>PROJECT_ID</key>
+	<string>not-fap-time</string>
+	<key>STORAGE_BUCKET</key>
+	<string>not-fap-time.firebasestorage.app</string>
+	<key>IS_ADS_ENABLED</key>
+	<false></false>
+	<key>IS_ANALYTICS_ENABLED</key>
+	<false></false>
+	<key>IS_APPINVITE_ENABLED</key>
+	<true></true>
+	<key>IS_GCM_ENABLED</key>
+	<true></true>
+	<key>IS_SIGNIN_ENABLED</key>
+	<true></true>
+	<key>GOOGLE_APP_ID</key>
+	<string>1:163452736659:ios:72c402276808ea3347a966</string>
+</dict>
+</plist>
