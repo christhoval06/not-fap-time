@@ -1,0 +1,12 @@
+# Logs
+*.log
+firepit-log.txt
+
+# Dependencies
+node_modules/
+
+# OS
+.DS_Store
+
+# Mobile release artifacts
+mobile/dist/
