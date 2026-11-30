@@ -9,8 +9,8 @@
     "start": "npm run shell",
     "deploy": "firebase deploy --only functions",
     "logs": "firebase functions:log",
-    "test": "npm run build && firebase emulators:exec --only firestore --project demo-notfap \"\\\"$npm_node_execpath\\\" --test __tests__/*.test.mjs\"",
-    "test:unit": "npm run build && node --test __tests__/*.test.mjs"
+    "test": "npm run build && firebase emulators:exec --only firestore --project demo-notfap \"\\\"$npm_node_execpath\\\" --test --test-concurrency=1 __tests__/*.test.mjs\"",
+    "test:unit": "npm run build && node --test --test-concurrency=1 __tests__/*.test.mjs"
   },
   "engines": {
     "node": "24"

@@ -1,32 +1,44 @@
 import { useCallback, useState } from 'react';
-import { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
+import { AppState } from 'react-native';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
-import { RootTabParamList } from '@core/navigation/RootTabs';
-import { LeaderboardMetric } from '../../domain/entities/LeaderboardEntry';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import type { RanksStackParamList } from '@core/navigation/RanksStack';
+import {
+  LeaderboardMetric,
+  LeaderboardScope,
+} from '../../domain/entities/LeaderboardEntry';
 import { useLeaderboard } from './useLeaderboard';
 
-type LeaderboardTab = LeaderboardMetric | 'challenges';
-
 export function useLeaderboardScreen() {
-  const navigation = useNavigation<BottomTabNavigationProp<RootTabParamList>>();
-  const [tab, setTab] = useState<LeaderboardTab>('streak');
+  const navigation =
+    useNavigation<NativeStackNavigationProp<RanksStackParamList>>();
+  const [scope, setScope] = useState<LeaderboardScope>('global');
+  const [metric, setMetric] = useState<LeaderboardMetric>('streak');
   const [sosVisible, setSosVisible] = useState(false);
-  const rankings = useLeaderboard(tab === 'challenges' ? null : tab);
+  const rankings = useLeaderboard(metric, scope);
   const { silentRefresh } = rankings;
 
   useFocusEffect(
     useCallback(() => {
       void silentRefresh();
+      const listener = AppState.addEventListener('change', state => {
+        if (state === 'active') void silentRefresh();
+      });
+      return () => listener.remove();
     }, [silentRefresh]),
   );
 
   return {
-    tab,
-    setTab,
+    scope,
+    setScope,
+    metric,
+    setMetric,
     rankings,
     sosVisible,
     showSos: () => setSosVisible(true),
     hideSos: () => setSosVisible(false),
-    openProfile: () => navigation.navigate('Profile'),
+    openProfile: () => navigation.getParent()?.navigate('Profile'),
+    openFriends: () => navigation.navigate('Friends'),
+    openChallenges: () => navigation.navigate('Challenges'),
   };
 }

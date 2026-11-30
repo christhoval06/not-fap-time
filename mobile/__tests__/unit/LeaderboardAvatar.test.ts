@@ -17,8 +17,22 @@ describe('LeaderboardEntryModel avatar', () => {
     });
   });
 
+  it('renders an uploaded photo from a leaderboard document', () => {
+    const photoUrl =
+      'https://firebasestorage.googleapis.com/v0/b/demo.appspot.com/o/avatars%2Falice123%2Fabc12345.jpg?alt=media&token=1234';
+    const entry = LeaderboardEntryModel.fromRaw(
+      'alice123',
+      { avatar: { photoUrl } },
+      1,
+      'bob123',
+    );
+
+    expect(entry.avatar).toEqual({ kind: 'photo', uri: photoUrl });
+  });
+
   it.each([
     undefined,
+    { photoUrl: 'file:///private/local.jpg' },
     { iconId: 'unknown', toneId: 'primary' },
     { uri: 'photo' },
   ])(

@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "firebase emulators:exec --only firestore --project demo-notfap \"\\\"$npm_node_execpath\\\" --test --test-concurrency=1\""
+    "test": "firebase emulators:exec --only firestore,storage --project demo-notfap \"\\\"$npm_node_execpath\\\" --test --test-concurrency=1\""
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "^4.0.1",

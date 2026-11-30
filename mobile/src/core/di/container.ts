@@ -36,6 +36,20 @@ import { LeaveChallengeUseCase } from '@features/challenges/domain/usecases/Leav
 import { LogDailyHabitUseCase } from '@features/challenges/domain/usecases/LogDailyHabitUseCase';
 import { dateKeyToEpochDay } from '@features/streak/data/models/StreakModel';
 import { getTodayDateKey } from '@features/streak/domain/entities/Streak';
+import { FirestoreFriendsDataSource } from '@features/friends/data/datasources/FirestoreFriendsDataSource';
+import { FirebaseFriendsRepository } from '@features/friends/data/repository/FirebaseFriendsRepository';
+import { AcceptFriendRequestUseCase } from '@features/friends/domain/usecases/AcceptFriendRequestUseCase';
+import { DeclineOrCancelRequestUseCase } from '@features/friends/domain/usecases/DeclineOrCancelRequestUseCase';
+import { GetFriendIdsUseCase } from '@features/friends/domain/usecases/GetFriendIdsUseCase';
+import { GetFriendProfilesUseCase } from '@features/friends/domain/usecases/GetFriendProfilesUseCase';
+import { GetIncomingRequestsUseCase } from '@features/friends/domain/usecases/GetIncomingRequestsUseCase';
+import { GetOutgoingRequestsUseCase } from '@features/friends/domain/usecases/GetOutgoingRequestsUseCase';
+import { RemoveFriendUseCase } from '@features/friends/domain/usecases/RemoveFriendUseCase';
+import { SendFriendRequestUseCase } from '@features/friends/domain/usecases/SendFriendRequestUseCase';
+import { FirestoreLeaderboardDataSource } from '@features/leaderboard/data/datasources/FirestoreLeaderboardDataSource';
+import { GetFocusTagUseCase } from '@features/leaderboard/domain/usecases/GetFocusTagUseCase';
+import { GetMyStandingUseCase } from '@features/leaderboard/domain/usecases/GetMyStandingUseCase';
+import { SetFocusTagUseCase } from '@features/leaderboard/domain/usecases/SetFocusTagUseCase';
 import { FirebaseLeaderboardRepository } from '@features/leaderboard/data/repository/FirebaseLeaderboardRepository';
 import { GetLeaderboardUseCase } from '@features/leaderboard/domain/usecases/GetLeaderboardUseCase';
 import { StreakRepositoryStatsProvider } from '@features/leaderboard/data/repository/StreakRepositoryStatsProvider';
@@ -89,7 +103,17 @@ const appPinRepository = new SecureAppPinRepository(
 );
 const streakRepository = new FirebaseStreakRepository(authRepository);
 const calendarRepository = new FirebaseCalendarRepository(authRepository);
-const leaderboardRepository = new FirebaseLeaderboardRepository(authRepository);
+const leaderboardRepository = new FirebaseLeaderboardRepository(
+  authRepository,
+  new FirestoreLeaderboardDataSource(),
+  featureFlags.avatarPhotos,
+);
+const friendsRepository = new FirebaseFriendsRepository(
+  authRepository,
+  new FirestoreFriendsDataSource(),
+);
+const getFriendIds = new GetFriendIdsUseCase(friendsRepository);
+const currentMonthKey = () => getTodayDateKey().slice(0, 7);
 const challengesRepository = new FirebaseChallengesRepository(
   authRepository,
   new FirestoreChallengesDataSource(),
@@ -182,8 +206,31 @@ export const container = {
       todayLocalEpochDay,
     ),
   },
+  friends: {
+    getFriendIds,
+    getProfiles: new GetFriendProfilesUseCase(friendsRepository),
+    getIncoming: new GetIncomingRequestsUseCase(friendsRepository),
+    getOutgoing: new GetOutgoingRequestsUseCase(friendsRepository),
+    send: new SendFriendRequestUseCase(friendsRepository, friendsRepository),
+    accept: new AcceptFriendRequestUseCase(friendsRepository),
+    declineOrCancel: new DeclineOrCancelRequestUseCase(friendsRepository),
+    remove: new RemoveFriendUseCase(friendsRepository),
+  },
   leaderboard: {
-    getTopEntries: new GetLeaderboardUseCase(leaderboardRepository),
+    getTopEntries: new GetLeaderboardUseCase(
+      leaderboardRepository,
+      getFriendIds,
+      currentMonthKey,
+    ),
+    getMyStanding: new GetMyStandingUseCase(
+      leaderboardRepository,
+      currentMonthKey,
+      todayLocalEpochDay,
+    ),
+    getFocusTag: new GetFocusTagUseCase(leaderboardRepository),
+    setFocusTag: new SetFocusTagUseCase(leaderboardRepository),
+    todayLocalEpochDay,
+    currentMonthKey,
     syncMyEntry: new SyncMyLeaderboardEntryUseCase(
       new StreakRepositoryStatsProvider(streakRepository),
       new ProfileHandleProvider(handleRepository),

@@ -274,14 +274,15 @@
       "title": "Tu avatar",
       "preview": "Vista previa del avatar",
       "choosePhoto": "Elegir foto",
+      "takePhoto": "Tomar foto",
       "removePhoto": "Quitar foto",
-      "photoNote": "Las fotos se quedan en este dispositivo y nunca se suben. Con un ícono te mantienes totalmente anónimo.",
+      "photoNote": "Tu foto se recorta en cuadrado y la verán otros miembros, también en la clasificación. Con un ícono te mantienes totalmente anónimo.",
       "iconTitle": "Ícono",
       "colorTitle": "Color",
       "save": "Guardar",
       "cancel": "Cancelar",
       "saveError": "No se pudo guardar tu avatar. Intenta de nuevo.",
-      "pickError": "No se pudieron abrir tus fotos. Revisa el acceso a fotos en Ajustes.",
+      "pickError": "No se pudieron abrir tus fotos o la cámara. Revisa el acceso en Ajustes.",
       "icons": {
         "shield": "Escudo",
         "flame": "Llama",
@@ -318,29 +319,172 @@
     }
   },
   "leaderboard": {
-    "subtitle": "Vanguardia global",
-    "title": "Mejores rachas",
-    "youBadge": "Tú",
+    "rankShort": "#{{val, number}}",
+    "retry": "Intentar de nuevo",
     "tabs": {
-      "streaks": "Rachas",
-      "points": "Puntos",
       "challenges": "Retos"
     },
-    "pointsTitle": "Mejores puntuaciones",
-    "loadError": "No se pudo cargar el ranking.",
-    "emptyPoints": "Todavía no hay un ranking de puntos.",
-    "rankShort": "#{{val, number}}",
-    "pointsShort_one": "{{count, number}} pto.",
-    "pointsShort_other": "{{count, number}} ptos.",
-    "daysShort_one": "{{count, number}} d",
-    "daysShort_other": "{{count, number}} d",
-    "bestShort_one": "Mejor {{count, number}} d",
-    "bestShort_other": "Mejor {{count, number}} d",
-    "yourRank": "Tu posición",
-    "unranked": "Registra tu día en Inicio para aparecer en el ranking.",
-    "empty": "Todavía no hay rachas en el ranking. ¡Registra tu día en Inicio para empezar!",
-    "loading": "Cargando ranking...",
-    "retry": "Intentar de nuevo"
+    "title": "Clasificación",
+    "youBadge": "TÚ",
+    "scopes": {
+      "global": "Global",
+      "squads": "Equipos",
+      "friends": "Amigos"
+    },
+    "metrics": {
+      "streak": "Racha activa",
+      "allTime": "Récord histórico",
+      "monthly": "Avance mensual",
+      "points": "Puntos"
+    },
+    "friendsCount_one": "Amigos, {{count, number}} amigo",
+    "friendsCount_other": "Amigos, {{count, number}} amigos",
+    "tiers": {
+      "recruit": {
+        "name": "Recluta",
+        "subtitle": "Primeros pasos"
+      },
+      "warrior": {
+        "name": "Guerrero",
+        "subtitle": "Nivel bronce"
+      },
+      "monk": {
+        "name": "Monje",
+        "subtitle": "Nivel plata"
+      },
+      "guardian": {
+        "name": "Guardián",
+        "subtitle": "Nivel oro"
+      },
+      "sentinel": {
+        "name": "Centinela",
+        "subtitle": "Nivel platino"
+      },
+      "titan": {
+        "name": "Titán",
+        "subtitle": "Nivel diamante"
+      },
+      "sovereign": {
+        "name": "Soberano",
+        "subtitle": "Sin estímulos fáciles"
+      }
+    },
+    "badges": {
+      "hotStreak": "En racha",
+      "defending": "Defendiendo la racha"
+    },
+    "todayGain": "+1 hoy",
+    "standing": "Posición",
+    "reliability": "Constancia",
+    "topPercent": "Entre el {{value, number}} % mejor del mundo",
+    "reliabilityValue": "{{value}} % de registros",
+    "nextTier_one": "Siguiente: {{count, number}} día (nivel {{tier}})",
+    "nextTier_other": "Siguiente: {{count, number}} días (nivel {{tier}})",
+    "daysLeft_one": "Falta {{count, number}} día",
+    "daysLeft_other": "Faltan {{count, number}} días",
+    "highestTier": "Alcanzaste el nivel máximo",
+    "community": "Vanguardia de la comunidad",
+    "rankRange": "Puestos {{first, number}} – {{last, number}}",
+    "rowLabel": "Puesto {{rank, number}}, {{handle}}, {{value}}{{badge}}{{focus}}",
+    "rowLabelDetail": ", {{value}}",
+    "rowDetails_one": "Nivel {{tier}} · Récord histórico: {{count, number}} día",
+    "rowDetails_other": "Nivel {{tier}} · Récord histórico: {{count, number}} días",
+    "dayValue_one": "{{count, number}} día",
+    "dayValue_other": "{{count, number}} días",
+    "pointValue_one": "{{count, number}} punto",
+    "pointValue_other": "{{count, number}} puntos",
+    "unranked": "Sin clasificar",
+    "notAvailable": "No disponible",
+    "taglines": {
+      "streak": "Tu racha actual",
+      "allTime": "Tu racha más larga",
+      "monthly": "Registros sumados este mes",
+      "points": "Ganados con retos y hábitos diarios"
+    },
+    "privacyTitle": "Apoyo mutuo 100 % anónimo",
+    "privacyDescription": "Usa un seudónimo y un avatar predeterminado para mantener el anonimato. Las fotos de perfil opcionales aparecen en la clasificación. Tus registros y los datos de tu cuenta son privados.",
+    "challengesLink": "Consulta tus puntos y retos",
+    "friendsLink": "Añade amigos y gestiona solicitudes",
+    "back": "Volver a la clasificación",
+    "states": {
+      "standingError": "No se pudo cargar tu posición.",
+      "loading": "Cargando clasificación…",
+      "error": "No se pudo cargar la clasificación.",
+      "squads": "La clasificación por equipos llegará cuando haya equipos públicos.",
+      "noFriends": "Añade amigos para comparar sus rachas.",
+      "empty": "Aún no hay posiciones para esta métrica."
+    },
+    "focus": {
+      "title": "Etiqueta de enfoque",
+      "description": "Elige una etiqueta para mostrar junto a tu nombre en la clasificación.",
+      "loading": "Cargando tu etiqueta…",
+      "none": "Ninguna",
+      "errors": {
+        "load": "No se pudo cargar tu etiqueta.",
+        "save": "No se pudo guardar tu etiqueta. Selecciónala de nuevo para reintentar."
+      },
+      "tags": {
+        "defender": "Defensor",
+        "pillar": "Pilar",
+        "gymMonk": "Monje del gimnasio",
+        "deepWork": "Enfoque profundo",
+        "aerobic": "Aeróbico",
+        "biohacker": "Biohacker",
+        "ascending": "En ascenso",
+        "reader": "Lector",
+        "stoic": "Estoico",
+        "builder": "Constructor"
+      }
+    }
+  },
+  "friends": {
+    "title": "Amigos",
+    "addTitle": "Añadir amigos",
+    "addDescription": "Escribe un nombre de usuario registrado para encontrar a alguien y enviarle una solicitud.",
+    "username": "Nombre de usuario",
+    "send": "Enviar solicitud",
+    "searching": "Buscando el nombre…",
+    "loading": "Cargando amigos y solicitudes…",
+    "accept": "Aceptar",
+    "decline": "Rechazar",
+    "cancel": "Cancelar solicitud",
+    "remove": "Eliminar amigo",
+    "keep": "Conservar amigo",
+    "unlistedMember": "Miembro sin clasificación · {{code}}",
+    "sections": {
+      "incoming": "Solicitudes recibidas",
+      "outgoing": "Solicitudes enviadas",
+      "friends": "Tus amigos"
+    },
+    "empty": {
+      "incoming": "No hay solicitudes recibidas.",
+      "outgoing": "No hay solicitudes enviadas.",
+      "friends": "Aún no has añadido amigos."
+    },
+    "outcomes": {
+      "sent": "Solicitud de amistad enviada.",
+      "accepted": "Aceptaste su solicitud.",
+      "pending": "Ya tienes una solicitud pendiente para este nombre."
+    },
+    "actionLabels": {
+      "accept": "Aceptar la solicitud de {{name}}",
+      "decline": "Rechazar la solicitud de {{name}}",
+      "cancel": "Cancelar la solicitud a {{name}}",
+      "remove": "Eliminar a {{name}} de tus amigos"
+    },
+    "confirmRemove": {
+      "title": "¿Eliminar amigo?",
+      "message": "¿Quieres eliminar a {{name}} de tu lista de amigos?"
+    },
+    "errors": {
+      "load": "No se pudieron cargar los amigos o las solicitudes.",
+      "unknownUser": "Nadie ha registrado ese nombre de usuario.",
+      "invalidUsername": "Introduce el nombre de otra persona con 3 a 20 letras, números o guiones bajos.",
+      "alreadyFriends": "Ya tienes a esta persona en tus amigos.",
+      "staleRequest": "Esta solicitud ya no está disponible.",
+      "friendLimit": "Esta amistad excedería el límite de 200 amigos.",
+      "action": "No se pudo completar la acción. Inténtalo de nuevo."
+    }
   },
   "challenges": {
     "totalPoints": "Puntos totales",

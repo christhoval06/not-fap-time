@@ -332,14 +332,15 @@
       "title": "Your avatar",
       "preview": "Avatar preview",
       "choosePhoto": "Choose photo",
+      "takePhoto": "Take photo",
       "removePhoto": "Remove photo",
-      "photoNote": "Photos stay on this device and are never uploaded. An icon keeps you fully anonymous.",
+      "photoNote": "Your photo is cropped to a square and shown to other members, including on the leaderboard. An icon keeps you fully anonymous.",
       "iconTitle": "Icon",
       "colorTitle": "Color",
       "save": "Save",
       "cancel": "Cancel",
       "saveError": "Could not save your avatar. Try again.",
-      "pickError": "Could not open your photos. Check photo access in Settings.",
+      "pickError": "Could not open your photos or camera. Check access in Settings.",
       "icons": {
         "shield": "Shield",
         "flame": "Flame",
@@ -363,29 +364,172 @@
     }
   },
   "leaderboard": {
-    "subtitle": "Global Vanguard",
-    "title": "Top Streaks",
-    "youBadge": "You",
+    "rankShort": "#{{val, number}}",
+    "retry": "Try Again",
     "tabs": {
-      "streaks": "Streaks",
-      "points": "Points",
       "challenges": "Challenges"
     },
-    "pointsTitle": "Top Points",
-    "loadError": "Could not load rankings.",
-    "emptyPoints": "No points rankings yet.",
-    "rankShort": "#{{val, number}}",
-    "pointsShort_one": "{{count, number}} pt",
-    "pointsShort_other": "{{count, number}} pts",
-    "daysShort_one": "{{count, number}}d",
-    "daysShort_other": "{{count, number}}d",
-    "bestShort_one": "Best {{count, number}}d",
-    "bestShort_other": "Best {{count, number}}d",
-    "yourRank": "Your Position",
-    "unranked": "Check in on Home to appear on the leaderboard.",
-    "empty": "No ranked streaks yet. Check in on Home to get started!",
-    "loading": "Loading rankings...",
-    "retry": "Try Again"
+    "title": "Leaderboard",
+    "youBadge": "YOU",
+    "scopes": {
+      "global": "Global",
+      "squads": "Squads",
+      "friends": "Friends"
+    },
+    "metrics": {
+      "streak": "Active Streak",
+      "allTime": "All-Time Record",
+      "monthly": "Monthly Gain",
+      "points": "Points"
+    },
+    "friendsCount_one": "Friends, {{count, number}} friend",
+    "friendsCount_other": "Friends, {{count, number}} friends",
+    "tiers": {
+      "recruit": {
+        "name": "Recruit",
+        "subtitle": "First Steps"
+      },
+      "warrior": {
+        "name": "Warrior",
+        "subtitle": "Bronze Tier"
+      },
+      "monk": {
+        "name": "Monk",
+        "subtitle": "Silver Tier"
+      },
+      "guardian": {
+        "name": "Guardian",
+        "subtitle": "Gold Tier"
+      },
+      "sentinel": {
+        "name": "Sentinel",
+        "subtitle": "Platinum Tier"
+      },
+      "titan": {
+        "name": "Titan",
+        "subtitle": "Diamond Tier"
+      },
+      "sovereign": {
+        "name": "Sovereign",
+        "subtitle": "Dopamine Free"
+      }
+    },
+    "badges": {
+      "hotStreak": "Hot Streak",
+      "defending": "Defending"
+    },
+    "todayGain": "+1 today",
+    "standing": "Standing",
+    "reliability": "Reliability",
+    "topPercent": "Top {{value, number}}% Worldwide",
+    "reliabilityValue": "{{value}}% Check-in",
+    "nextTier_one": "Next: {{count, number}} Day ({{tier}} Tier)",
+    "nextTier_other": "Next: {{count, number}} Days ({{tier}} Tier)",
+    "daysLeft_one": "{{count, number}} Day Left",
+    "daysLeft_other": "{{count, number}} Days Left",
+    "highestTier": "Highest tier reached",
+    "community": "Community Vanguard",
+    "rankRange": "Ranks {{first, number}} – {{last, number}}",
+    "rowLabel": "Rank {{rank, number}}, {{handle}}, {{value}}{{badge}}{{focus}}",
+    "rowLabelDetail": ", {{value}}",
+    "rowDetails_one": "{{tier}} tier · All-time record: {{count, number}} day",
+    "rowDetails_other": "{{tier}} tier · All-time record: {{count, number}} days",
+    "dayValue_one": "{{count, number}} day",
+    "dayValue_other": "{{count, number}} days",
+    "pointValue_one": "{{count, number}} point",
+    "pointValue_other": "{{count, number}} points",
+    "unranked": "Unranked",
+    "notAvailable": "Unavailable",
+    "taglines": {
+      "streak": "Your current streak",
+      "allTime": "Your longest streak",
+      "monthly": "Check-ins added this month",
+      "points": "Earned from challenges and daily habits"
+    },
+    "privacyTitle": "100% Anonymous Accountability",
+    "privacyDescription": "Use a pseudonym and a preset avatar to stay anonymous. Optional profile photos appear on rankings. Your private logs and account details stay private.",
+    "challengesLink": "View your points and challenges",
+    "friendsLink": "Add friends and manage requests",
+    "back": "Back to Leaderboard",
+    "states": {
+      "standingError": "Could not load your standing.",
+      "loading": "Loading rankings…",
+      "error": "Could not load rankings.",
+      "squads": "Squad rankings arrive with public squads.",
+      "noFriends": "Add friends to see how your streaks compare.",
+      "empty": "No rankings for this metric yet."
+    },
+    "focus": {
+      "title": "Focus tag",
+      "description": "Choose a tag to show beside your handle in rankings.",
+      "loading": "Loading your focus tag…",
+      "none": "None",
+      "errors": {
+        "load": "Could not load your focus tag.",
+        "save": "Could not save your focus tag. Select it again to retry."
+      },
+      "tags": {
+        "defender": "Defender",
+        "pillar": "Pillar",
+        "gymMonk": "Gym Monk",
+        "deepWork": "Deep Work",
+        "aerobic": "Aerobic",
+        "biohacker": "Biohacker",
+        "ascending": "Ascending",
+        "reader": "Reader",
+        "stoic": "Stoic",
+        "builder": "Builder"
+      }
+    }
+  },
+  "friends": {
+    "title": "Friends",
+    "addTitle": "Add Friends",
+    "addDescription": "Enter a claimed username to find someone and send a request.",
+    "username": "Username",
+    "send": "Send request",
+    "searching": "Finding username…",
+    "loading": "Loading friends and requests…",
+    "accept": "Accept",
+    "decline": "Decline",
+    "cancel": "Cancel request",
+    "remove": "Remove friend",
+    "keep": "Keep friend",
+    "unlistedMember": "Unranked member · {{code}}",
+    "sections": {
+      "incoming": "Incoming requests",
+      "outgoing": "Outgoing requests",
+      "friends": "Your friends"
+    },
+    "empty": {
+      "incoming": "No incoming requests.",
+      "outgoing": "No outgoing requests.",
+      "friends": "You haven’t added any friends yet."
+    },
+    "outcomes": {
+      "sent": "Friend request sent.",
+      "accepted": "Their request was accepted.",
+      "pending": "You already have a pending request for this username."
+    },
+    "actionLabels": {
+      "accept": "Accept request from {{name}}",
+      "decline": "Decline request from {{name}}",
+      "cancel": "Cancel request to {{name}}",
+      "remove": "Remove {{name}} from friends"
+    },
+    "confirmRemove": {
+      "title": "Remove friend?",
+      "message": "Remove {{name}} from your friends list?"
+    },
+    "errors": {
+      "load": "Could not load friends or requests.",
+      "unknownUser": "No member has claimed that username.",
+      "invalidUsername": "Enter another person’s username using 3–20 letters, numbers, or underscores.",
+      "alreadyFriends": "You’re already friends with this member.",
+      "staleRequest": "This request is no longer available.",
+      "friendLimit": "This friendship would exceed the 200-friend limit.",
+      "action": "Could not complete the action. Try again."
+    }
   },
   "challenges": {
     "totalPoints": "Total Points",

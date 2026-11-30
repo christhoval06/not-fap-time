@@ -1,109 +1,115 @@
 import React from 'react';
-import { FlatList, StyleSheet, Text, View } from 'react-native';
+import { FlatList, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '@core/theme';
+import { SectionHeader } from '@core/ui';
 import {
-  AppButton,
-  SkeletonGroup,
-  SkeletonListItem,
-  SurfaceCard,
-} from '@core/ui';
-import { LeaderboardMetric } from '../../domain/entities/LeaderboardEntry';
+  LeaderboardMetric,
+  LeaderboardScope,
+} from '../../domain/entities/LeaderboardEntry';
 import type { useLeaderboard } from '../hooks/useLeaderboard';
+import { LeaderboardPodium } from './LeaderboardPodium';
 import { LeaderboardPosition } from './LeaderboardPosition';
 import { LeaderboardRow } from './LeaderboardRow';
+import { RankingsFooter } from './RankingsFooter';
+import { RankingsState } from './RankingsState';
 
-interface LeaderboardRankingsProps {
+interface Props {
+  scope: LeaderboardScope;
   metric: LeaderboardMetric;
   rankings: ReturnType<typeof useLeaderboard>;
+  openFriends: () => void;
+  openChallenges: () => void;
 }
 
 export function LeaderboardRankings({
+  scope,
   metric,
   rankings,
-}: LeaderboardRankingsProps): React.JSX.Element {
+  openFriends,
+  openChallenges,
+}: Props) {
   const { theme } = useTheme();
   const { t } = useTranslation();
-  const { entries, currentUserEntry, loading, error, refreshing, refresh } =
-    rankings;
-
-  if (loading) {
-    return (
-      <SkeletonGroup
-        accessibilityLabel={t('leaderboard.loading')}
-        style={{ gap: theme.spacing.xs }}
-      >
-        {Array.from({ length: 8 }, (_, index) => (
-          <SkeletonListItem
-            key={index}
-            avatarSize={theme.spacing.xl}
-            trailing
-          />
-        ))}
-      </SkeletonGroup>
-    );
-  }
-
-  if (error !== null) {
-    return (
-      <SurfaceCard style={{ alignItems: 'center', gap: theme.spacing.sm }}>
-        <Text style={[theme.typography.body, { color: theme.colors.reset }]}>
-          {t('leaderboard.loadError')}
-        </Text>
-        <AppButton
-          label={t('leaderboard.retry')}
-          onPress={() => void refresh()}
-          busy={refreshing}
-          disabled={refreshing}
-        />
-      </SurfaceCard>
-    );
-  }
+  const {
+    entries,
+    standing,
+    loading,
+    error,
+    standingError,
+    refreshing,
+    refresh,
+    friendCount,
+    monthKey,
+    today,
+  } = rankings;
+  const noFriends = scope === 'friends' && friendCount === 0;
+  const visible = scope !== 'squads' && !loading && !error && !noFriends;
+  const community = visible ? entries.slice(3) : [];
+  const podium = visible ? entries.slice(0, 3) : [];
 
   return (
-    <>
-      <FlatList
-        data={entries}
-        keyExtractor={item => item.uid}
-        renderItem={({ item }) => (
-          <LeaderboardRow entry={item} metric={metric} />
-        )}
-        ItemSeparatorComponent={RankingsSeparator}
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: theme.spacing.lg }}
-        refreshing={refreshing}
-        onRefresh={refresh}
-        ListEmptyComponent={
-          <SurfaceCard>
-            <Text
-              style={[
-                theme.typography.body,
-                styles.centered,
-                { color: theme.colors.textSecondary },
-              ]}
-            >
-              {t(
-                metric === 'points'
-                  ? 'leaderboard.emptyPoints'
-                  : 'leaderboard.empty',
-              )}
-            </Text>
-          </SurfaceCard>
-        }
-      />
-
-      {currentUserEntry ? (
-        <LeaderboardPosition entry={currentUserEntry} metric={metric} />
-      ) : null}
-    </>
+    <FlatList
+      data={community}
+      keyExtractor={entry => entry.uid}
+      refreshing={refreshing}
+      onRefresh={refresh}
+      showsVerticalScrollIndicator={false}
+      contentContainerStyle={{
+        gap: theme.spacing.sm,
+        paddingBottom: theme.spacing.lg,
+      }}
+      ListHeaderComponent={
+        <View style={{ gap: theme.spacing.md }}>
+          {scope === 'squads' ? <RankingsState state="squads" /> : null}
+          {scope !== 'squads' && loading ? (
+            <RankingsState state="loading" />
+          ) : null}
+          {!loading && error ? (
+            <RankingsState state="error" onPress={() => void refresh()} />
+          ) : null}
+          {!loading && !error && noFriends ? (
+            <RankingsState state="noFriends" onPress={openFriends} />
+          ) : null}
+          {podium.length ? (
+            <LeaderboardPodium entries={podium} metric={metric} />
+          ) : null}
+          {visible && entries.length === 0 ? (
+            <RankingsState state="empty" />
+          ) : null}
+          {!loading && !error && standingError ? (
+            <RankingsState
+              state="standingError"
+              onPress={() => void refresh()}
+            />
+          ) : null}
+          {!loading && standing ? (
+            <LeaderboardPosition
+              standing={standing}
+              metric={metric}
+              monthKey={monthKey}
+            />
+          ) : null}
+          {community.length ? (
+            <SectionHeader
+              title={t('leaderboard.community')}
+              trailingLabel={t('leaderboard.rankRange', {
+                first: community[0].rank,
+                last: community[community.length - 1].rank,
+              })}
+            />
+          ) : null}
+        </View>
+      }
+      renderItem={({ item }) => (
+        <LeaderboardRow entry={item} metric={metric} today={today} />
+      )}
+      ListFooterComponent={
+        <RankingsFooter
+          openFriends={openFriends}
+          openChallenges={openChallenges}
+        />
+      }
+    />
   );
 }
-
-function RankingsSeparator(): React.JSX.Element {
-  const { theme } = useTheme();
-  return <View style={{ height: theme.spacing.sm }} />;
-}
-
-const styles = StyleSheet.create({
-  centered: { textAlign: 'center' },
-});

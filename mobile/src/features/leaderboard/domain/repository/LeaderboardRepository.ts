@@ -1,23 +1,41 @@
 import { Result } from '@core/errors/AppError';
+import { FocusTag } from '../entities/FocusTag';
 import {
   LeaderboardEntry,
   LeaderboardMetric,
 } from '../entities/LeaderboardEntry';
+import { StandingSnapshot } from '../entities/LeaderboardStanding';
 import { LeaderboardStats } from '../entities/LeaderboardStats';
 
-export interface LeaderboardRepository {
+export interface LeaderboardRankingsRepository {
   getTopEntries(
-    limitCount?: number,
-    sortBy?: LeaderboardMetric,
+    limitCount: number,
+    metric: LeaderboardMetric,
+    monthKey: string,
   ): Promise<Result<LeaderboardEntry[]>>;
-  /**
-   * Writes the signed-in user's own entry. The backend rejects stats that do not
-   * match the user's stored streak, and a handle other than their claimed
-   * username, so callers must pass saved values. A null handle publishes the
-   * anonymous "Vanguard-XXXX" name.
-   */
+  getFriendsEntries(
+    friendIds: readonly string[],
+    metric: LeaderboardMetric,
+    monthKey: string,
+  ): Promise<Result<LeaderboardEntry[]>>;
+}
+
+export interface LeaderboardStandingRepository {
+  getMyStanding(
+    metric: LeaderboardMetric,
+    monthKey: string,
+    includeRank: boolean,
+  ): Promise<Result<StandingSnapshot>>;
+}
+
+export interface LeaderboardRepository {
   publishMyEntry(
     stats: LeaderboardStats,
     handle: string | null,
   ): Promise<Result<void>>;
+}
+
+export interface FocusTagRepository {
+  getMyFocusTag(): Promise<Result<FocusTag | null>>;
+  setFocusTag(tag: FocusTag | null): Promise<Result<void>>;
 }

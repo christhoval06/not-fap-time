@@ -30,7 +30,10 @@ export interface PresetAvatar {
 
 export interface PhotoAvatar {
   kind: 'photo';
-  /** Small, on-device `data:image/...;base64,` URI. Never uploaded. */
+  /**
+   * A square JPEG. Before saving it is a local `file://` URI from the picker;
+   * once saved it is the public download URL shown to other members.
+   */
   uri: string;
 }
 
@@ -42,8 +45,24 @@ export const DEFAULT_AVATAR: PresetAvatar = {
   toneId: 'streak',
 };
 
-/** Upper bound for a stored photo (base64 chars), keeping local storage small. */
-export const MAX_PHOTO_URI_LENGTH = 400_000;
+/** Side of the square avatar photo, in pixels (1:1 aspect ratio). */
+export const AVATAR_PHOTO_PX = 512;
+
+/** Upper bound for a photo URI; download URLs are well under this. */
+export const MAX_PHOTO_URI_LENGTH = 512;
+
+const LOCAL_PHOTO = /^file:\/\/\S+$/;
+const REMOTE_PHOTO = /^https?:\/\/\S+$/;
+
+/** True for a picked photo that still has to be uploaded. */
+export function isLocalPhoto(avatar: Avatar): avatar is PhotoAvatar {
+  return avatar.kind === 'photo' && LOCAL_PHOTO.test(avatar.uri);
+}
+
+/** True for a photo that has been uploaded and can be shown to others. */
+export function isRemotePhoto(avatar: Avatar): avatar is PhotoAvatar {
+  return avatar.kind === 'photo' && REMOTE_PHOTO.test(avatar.uri);
+}
 
 export function isValidAvatar(avatar: Avatar): boolean {
   if (avatar.kind === 'preset') {
@@ -53,9 +72,8 @@ export function isValidAvatar(avatar: Avatar): boolean {
     );
   }
   return (
-    avatar.uri.startsWith('data:image/') &&
-    avatar.uri.includes(';base64,') &&
-    avatar.uri.length <= MAX_PHOTO_URI_LENGTH
+    avatar.uri.length <= MAX_PHOTO_URI_LENGTH &&
+    (isLocalPhoto(avatar) || isRemotePhoto(avatar))
   );
 }
 
