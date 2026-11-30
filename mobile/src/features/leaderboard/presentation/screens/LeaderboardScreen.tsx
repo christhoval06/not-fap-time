@@ -1,20 +1,17 @@
 import React from 'react';
-import { View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '@core/theme';
-import { AppHeader, SectionHeader, SegmentedControl } from '@core/ui';
-import { ChallengesPanel } from '@features/challenges/presentation/components/ChallengesPanel';
+import { AppHeader } from '@core/ui';
 import { SosBreathingModal } from '@features/sos/presentation/components/SosBreathingModal';
+import { LeaderboardFilters } from '../components/LeaderboardFilters';
 import { LeaderboardRankings } from '../components/LeaderboardRankings';
 import { useLeaderboardScreen } from '../hooks/useLeaderboardScreen';
 
 export function LeaderboardScreen(): React.JSX.Element {
   const { theme } = useTheme();
   const { t } = useTranslation();
-  const { tab, setTab, rankings, sosVisible, showSos, hideSos, openProfile } =
-    useLeaderboardScreen();
-
+  const page = useLeaderboardScreen();
   return (
     <SafeAreaView
       edges={['top']}
@@ -26,40 +23,27 @@ export function LeaderboardScreen(): React.JSX.Element {
     >
       <AppHeader
         title={t('header.title')}
+        subtitle={t('leaderboard.title')}
         trailingAccessibilityLabel={t('tabs.profile')}
         sosLabel={t('header.urgeSos')}
-        onPressSos={showSos}
-        onPressProfile={openProfile}
+        onPressSos={page.showSos}
+        onPressProfile={page.openProfile}
       />
-
-      <View style={{ marginVertical: theme.spacing.sm, gap: theme.spacing.sm }}>
-        <SegmentedControl
-          value={tab}
-          onChange={setTab}
-          segments={[
-            { value: 'streak', label: t('leaderboard.tabs.streaks') },
-            { value: 'points', label: t('leaderboard.tabs.points') },
-            { value: 'challenges', label: t('leaderboard.tabs.challenges') },
-          ]}
-        />
-        {tab !== 'challenges' ? (
-          <SectionHeader
-            title={t(
-              tab === 'points'
-                ? 'leaderboard.pointsTitle'
-                : 'leaderboard.title',
-            )}
-          />
-        ) : null}
-      </View>
-
-      {tab === 'challenges' ? (
-        <ChallengesPanel />
-      ) : (
-        <LeaderboardRankings metric={tab} rankings={rankings} />
-      )}
-
-      <SosBreathingModal visible={sosVisible} onClose={hideSos} />
+      <LeaderboardFilters
+        scope={page.scope}
+        metric={page.metric}
+        friendCount={page.rankings.friendCount}
+        onScopeChange={page.setScope}
+        onMetricChange={page.setMetric}
+      />
+      <LeaderboardRankings
+        scope={page.scope}
+        metric={page.metric}
+        rankings={page.rankings}
+        openFriends={page.openFriends}
+        openChallenges={page.openChallenges}
+      />
+      <SosBreathingModal visible={page.sosVisible} onClose={page.hideSos} />
     </SafeAreaView>
   );
 }

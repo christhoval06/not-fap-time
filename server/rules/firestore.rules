@@ -113,6 +113,24 @@ service cloud.firestore {
         && avatar.toneId in ['streak', 'primary', 'milestone', 'reset', 'neutral'];
     }
 
+    function isPhotoAvatar(uid, avatar) {
+      let host = '^(https://firebasestorage[.]googleapis[.]com'
+        + '|http://(localhost|127[.]0[.]0[.]1|10[.]0[.]2[.]2):9199)';
+      let prefix = host + '/v0/b/[A-Za-z0-9._-]+/o/avatars%2F';
+      let suffix = '%2F[A-Za-z0-9_-]{8,40}[.]jpg[?]alt=media&token=[A-Za-z0-9-]+$';
+      return avatar is map
+        && avatar.keys().hasOnly(['photoUrl'])
+        && avatar.get('photoUrl', null) is string
+        && avatar.photoUrl.size() <= 512
+        && avatar.photoUrl.matches(prefix + '[^/]+' + suffix)
+        // Compare the folder literally so UID characters cannot alter the regex.
+        && avatar.photoUrl.replace(prefix + '|' + suffix, '') == uid;
+    }
+
+    function isPublicAvatar(uid, avatar) {
+      return isPresetAvatar(avatar) || isPhotoAvatar(uid, avatar);
+    }
+
     function handleDocPath(key) {
       return /databases/$(database)/documents/handles/$(key);
     }
@@ -143,6 +161,27 @@ service cloud.firestore {
     function pointsTotalAfter(uid) {
       let summary = /databases/$(database)/documents/users/$(uid)/points/summary;
       return existsAfter(summary) ? getAfter(summary).data.total : 0;
+    }
+
+    // ---------------------------------------------------------------------
+    // Leaderboard extras
+    //   users/{uid}/stats/summary  { monthKey, monthlyGain, recentDays }
+    //                              written by the streak trigger, owner-read
+    //   users/{uid}/profile/focus  { tagId }  public focus tag, preset only
+    // ---------------------------------------------------------------------
+    function statsAfter(uid) {
+      let stats = /databases/$(database)/documents/users/$(uid)/stats/summary;
+      return existsAfter(stats) ? getAfter(stats).data : {};
+    }
+
+    function isFocusTag(tagId) {
+      return tagId in [
+        'defender', 'pillar', 'gymMonk', 'deepWork', 'aerobic',
+        'biohacker', 'ascending', 'reader', 'stoic', 'builder'];
+    }
+
+    function focusDocPath(uid) {
+      return /databases/$(database)/documents/users/$(uid)/profile/focus;
     }
 
     match /handles/{handleKey} {
@@ -216,8 +255,28 @@ service cloud.firestore {
 
       match /profile/avatar {
         allow read: if isOwner(userId);
-        allow create, update: if isOwner(userId) && isPresetAvatar(request.resource.data);
+        allow create, update: if isOwner(userId) && isPublicAvatar(userId, request.resource.data);
         allow delete: if isOwner(userId);
+      }
+
+      match /profile/focus {
+        allow read: if isOwner(userId);
+        allow create, update: if isOwner(userId)
+          && request.resource.data.keys().hasOnly(['tagId'])
+          && isFocusTag(request.resource.data.tagId);
+        allow delete: if isOwner(userId);
+      }
+
+      match /stats/{docId} {
+        allow read: if isOwner(userId);
+        allow write: if false;
+      }
+
+      // Mutual friendships, written by the acceptFriendRequest / removeFriend
+      // callables on both sides.
+      match /friends/{friendUid} {
+        allow read: if isOwner(userId);
+        allow write: if false;
       }
 
       match /streaks/{streakId} {
@@ -306,26 +365,74 @@ service cloud.firestore {
 
       function hasSavedAvatar() {
         return 'avatar' in request.resource.data
-          && isPresetAvatar(request.resource.data.avatar)
+          && isPublicAvatar(entryId, request.resource.data.avatar)
           && request.resource.data.avatar == getAfter(avatarDocPath(entryId)).data;
+      }
+
+      function hasSavedFocusTag() {
+        return 'focusTag' in request.resource.data
+          && isFocusTag(request.resource.data.focusTag)
+          && request.resource.data.focusTag == getAfter(focusDocPath(entryId)).data.tagId;
+      }
+
+      // Optional mirrors must equal their private source when present, so old
+      // app versions that omit them keep working.
+      function mirrorsStreakAndStats() {
+        let data = request.resource.data;
+        return (!('lastCheckInDay' in data)
+            || data.lastCheckInDay == streakAfterWrite().get('lastCheckInDay', null))
+          && (!('monthKey' in data)
+            || data.monthKey == statsAfter(entryId).get('monthKey', null))
+          && (!('monthlyGain' in data)
+            || data.monthlyGain == statsAfter(entryId).get('monthlyGain', 0));
       }
 
       allow read: if isSignedIn();
       allow create, update: if isOwner(entryId)
         && request.resource.data.keys().hasOnly(
-          ['handle', 'currentDays', 'bestDays', 'points', 'updatedAt', 'avatar'])
+          ['handle', 'currentDays', 'bestDays', 'points', 'lastCheckInDay',
+           'monthKey', 'monthlyGain', 'focusTag', 'updatedAt', 'avatar'])
         && (!('avatar' in request.resource.data) || hasSavedAvatar())
+        && (!('focusTag' in request.resource.data) || hasSavedFocusTag())
+        && mirrorsStreakAndStats()
         && request.resource.data.get('points', 0) == pointsTotalAfter(entryId)
         && request.resource.data.handle == publicHandleAfter(entryId)
         && request.resource.data.currentDays == streakAfterWrite().currentDays
         && request.resource.data.bestDays == streakAfterWrite().bestDays
         && request.resource.data.updatedAt == request.time;
-      // Changing a profile preset does not republish or refresh the score.
+      // Changing a profile preset or focus tag does not republish the score.
       allow update: if isOwner(entryId)
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['avatar'])
         && hasSavedAvatar();
+      allow update: if isOwner(entryId)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['focusTag'])
+        && (('focusTag' in request.resource.data && hasSavedFocusTag())
+          || (!('focusTag' in request.resource.data) && !existsAfter(focusDocPath(entryId))));
       // Leaving the leaderboard.
       allow delete: if isOwner(entryId);
+    }
+
+    // Friend requests: {from}_{to}. Only the two people involved can see one.
+    // The sender creates or cancels it, the recipient declines it (delete) or
+    // accepts it through the acceptFriendRequest callable.
+    match /friendRequests/{requestId} {
+      function isParty() {
+        return isSignedIn()
+          && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid);
+      }
+
+      allow read, delete: if isParty();
+      allow create: if isSignedIn()
+        && request.resource.data.keys().hasOnly(['from', 'to', 'fromHandle', 'createdAt'])
+        && request.resource.data.from == request.auth.uid
+        && request.resource.data.to is string
+        && request.resource.data.to != request.auth.uid
+        && requestId == request.auth.uid + '_' + request.resource.data.to
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.fromHandle == publicHandleAfter(request.auth.uid)
+        && exists(userDocPath(request.resource.data.to))
+        && !exists(/databases/$(database)/documents/users/$(request.auth.uid)/friends/$(request.resource.data.to));
+      allow update: if false;
     }
 
     // Challenge catalog, managed with the Admin SDK (server/scripts).

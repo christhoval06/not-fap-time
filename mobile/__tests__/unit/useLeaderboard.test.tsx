@@ -11,9 +11,17 @@ import { useLeaderboard } from '@features/leaderboard/presentation/hooks/useLead
 
 jest.mock('@core/di/container', () => ({
   container: {
+    friends: {
+      getFriendIds: { execute: async () => ({ ok: true, data: [] }) },
+    },
     leaderboard: {
       syncMyEntry: { execute: jest.fn() },
       getTopEntries: { execute: jest.fn() },
+      getMyStanding: {
+        execute: jest.fn().mockResolvedValue({ ok: true, data: null }),
+      },
+      todayLocalEpochDay: () => 20000,
+      currentMonthKey: () => '2026-11',
     },
   },
 }));
@@ -73,7 +81,7 @@ it('keeps points rankings when an earlier streak request finishes late', async (
     'me',
   );
   let finishStreakRead!: () => void;
-  readRankings.mockImplementation(async (_, metric) =>
+  readRankings.mockImplementation(async ({ metric }) =>
     metric === 'points'
       ? ok([pointsEntry])
       : new Promise(resolve => {
@@ -104,8 +112,8 @@ it('keeps points rankings when an earlier streak request finishes late', async (
     });
     expect(displayedEntries).toEqual([pointsEntry]);
     expect(readRankings.mock.calls).toEqual([
-      [undefined, 'streak'],
-      [undefined, 'points'],
+      [{ scope: 'global', metric: 'streak' }],
+      [{ scope: 'global', metric: 'points' }],
     ]);
   } finally {
     await act(async () => renderer.unmount());

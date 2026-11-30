@@ -1,6 +1,7 @@
 // Firestore rules tests for the function-free leaderboard.
-// Run: cd server/rules-tests && npm test   (starts the Firestore emulator)
+// Run: cd server/rules-tests && npm test
 import { readFileSync } from 'node:fs';
+import assert from 'node:assert/strict';
 import { after, before, beforeEach, describe, it } from 'node:test';
 import {
   assertFails,
@@ -33,6 +34,9 @@ const entryRef = (firestore, uid = UID) => doc(firestore, 'leaderboard', uid);
 const avatarRef = (firestore, uid = UID) =>
   doc(firestore, 'users', uid, 'profile', 'avatar');
 const preset = { iconId: 'moon', toneId: 'primary' };
+const photoPath = (uid) => `/v0/b/demo-notfap.appspot.com/o/avatars%2F${uid}%2Fphoto_01.jpg?alt=media&token=`;
+const photoUrl = (uid = UID) => `https://firebasestorage.googleapis.com${photoPath(uid)}abc-123`;
+const photo = { photoUrl: photoUrl() };
 
 const streak = (currentDays, bestDays, lastCheckInDay) => ({
   currentDays,
@@ -160,10 +164,61 @@ describe('leaderboard entry', () => {
     );
   });
 
-  it('rejects photos, unsupported presets and edits to another user avatar', async () => {
+  it('rejects extra preset fields, unsupported presets and edits to another user avatar', async () => {
     await assertFails(setDoc(avatarRef(db(UID)), { ...preset, uri: 'data:image/jpeg;base64,AAAA' }));
     await assertFails(setDoc(avatarRef(db(UID)), { ...preset, iconId: 'unknown' }));
     await assertFails(setDoc(avatarRef(db(UID), OTHER), preset));
+  });
+
+  it('saves and publishes a photo avatar in the same batch', async () => {
+    await seedStreak(streak(9, 20, today));
+    const firestore = db(UID);
+    await assertSucceeds(setDoc(avatarRef(firestore), preset));
+    const batch = writeBatch(firestore);
+    batch.set(avatarRef(firestore), photo);
+    batch.set(entryRef(firestore), { ...entry(UID, 9, 20), avatar: photo });
+    await assertSucceeds(batch.commit());
+    const published = await assertSucceeds(getDoc(entryRef(db(OTHER))));
+    assert.deepEqual(published.data().avatar, photo);
+  });
+
+  it('accepts photo URLs from the Storage emulator hosts', async () => {
+    const firestore = db(UID);
+    for (const host of ['localhost', '127.0.0.1', '10.0.2.2']) {
+      await assertSucceeds(setDoc(avatarRef(firestore), {
+        photoUrl: `http://${host}:9199${photoPath(UID)}abc-123`,
+      }));
+    }
+  });
+
+  it('requires a photo URL for the exact owner folder', async () => {
+    await assertFails(setDoc(avatarRef(db(UID)), { photoUrl: photoUrl(OTHER) }));
+    const uid = 'alice.123';
+    await assertFails(setDoc(avatarRef(db(uid), uid), { photoUrl: photoUrl('aliceX123') }));
+    await assertSucceeds(setDoc(avatarRef(db(uid), uid), { photoUrl: photoUrl(uid) }));
+  });
+
+  it('rejects non-Storage URLs and extra photo avatar fields', async () => {
+    const avatar = avatarRef(db(UID));
+    await assertFails(setDoc(avatar, { photoUrl: `https://example.com${photoPath(UID)}abc-123` }));
+    await assertFails(setDoc(avatar, { ...preset, ...photo }));
+  });
+
+  it('accepts 512-character photo URLs and rejects longer URLs', async () => {
+    const avatar = avatarRef(db(UID));
+    const url = photoUrl().padEnd(512, 'a');
+    await assertSucceeds(setDoc(avatar, { photoUrl: url }));
+    await assertFails(setDoc(avatar, { photoUrl: `${url}a` }));
+  });
+
+  it('rejects publishing a photo that differs from the saved avatar', async () => {
+    await seedStreak(streak(9, 20, today));
+    const firestore = db(UID);
+    await assertSucceeds(setDoc(avatarRef(firestore), photo));
+    await assertSucceeds(setDoc(entryRef(firestore), { ...entry(UID, 9, 20), avatar: photo }));
+    await assertFails(updateDoc(entryRef(firestore), {
+      avatar: { photoUrl: `${photoUrl()}-different` },
+    }));
   });
 
   it('rejects publishing a different avatar or changing the score with an avatar edit', async () => {

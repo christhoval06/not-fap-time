@@ -9,6 +9,7 @@ const APP_ICON = require('../../../assets/brand/app-icon.png');
 
 interface AppHeaderProps {
   title: string;
+  subtitle?: string;
   sosLabel: string;
   onPressSos: () => void;
   onPressProfile: () => void;
@@ -21,6 +22,7 @@ interface AppHeaderProps {
 
 export function AppHeader({
   title,
+  subtitle,
   sosLabel,
   onPressSos,
   onPressProfile,
@@ -48,17 +50,30 @@ export function AppHeader({
           source={APP_ICON}
           style={[styles.logo, { borderRadius: theme.radii.sm }]}
         />
-        <Text
-          accessibilityRole="header"
-          numberOfLines={1}
-          style={[
-            theme.typography.h3,
-            styles.title,
-            { color: theme.colors.textPrimary },
-          ]}
-        >
-          {title}
-        </Text>
+        <View style={styles.title}>
+          <Text
+            accessibilityRole="header"
+            numberOfLines={1}
+            style={[
+              theme.typography.h3,
+              styles.title,
+              { color: theme.colors.textPrimary },
+            ]}
+          >
+            {title}
+          </Text>
+          {subtitle ? (
+            <Text
+              accessibilityRole="header"
+              style={[
+                theme.typography.caption,
+                { color: theme.colors.textSecondary },
+              ]}
+            >
+              {subtitle}
+            </Text>
+          ) : null}
+        </View>
       </View>
 
       <View style={[styles.actions, { gap: theme.spacing.sm }]}>

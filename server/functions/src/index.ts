@@ -38,3 +38,4 @@ initializeApp();
 export {acceptGroupInvite, createGroupInvite} from "./callable/groupInvites";
 export {onStreakWrittenAdvanceChallenges} from "./triggers/challengeProgress";
 export {logDailyChallengeDone} from "./callable/challenges";
+export {acceptFriendRequest, removeFriend} from "./callable/friends";

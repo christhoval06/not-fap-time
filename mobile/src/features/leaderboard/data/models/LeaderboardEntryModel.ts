@@ -1,6 +1,10 @@
+import {
+  LeaderboardMirrorSources,
+  readLeaderboardMirrors,
+} from './LeaderboardMirrors';
 import { LeaderboardEntry } from '@features/leaderboard/domain/entities/LeaderboardEntry';
 import { LeaderboardStats } from '@features/leaderboard/domain/entities/LeaderboardStats';
-import { PresetAvatarModel } from '@features/profile/data/models/PresetAvatarModel';
+import { PublicAvatarModel } from '@features/profile/data/models/PublicAvatarModel';
 import { DEFAULT_AVATAR } from '@features/profile/domain/entities/Avatar';
 
 /** Default pseudonym for members without a username. Mirrors firestore.rules. */
@@ -9,7 +13,11 @@ export function buildAnonymousHandle(uid: string): string {
 }
 
 /** Fields written to leaderboard/{uid}; `updatedAt` is added as a server timestamp. */
-export interface LeaderboardEntryDto {
+export interface LeaderboardEntryDto
+  extends Pick<
+    LeaderboardEntry,
+    'lastCheckInDay' | 'monthKey' | 'monthlyGain' | 'focusTag'
+  > {
   handle: string;
   currentDays: number;
   bestDays: number;
@@ -42,7 +50,13 @@ export const LeaderboardEntryModel = {
           : 0,
       rank,
       isCurrentUser: docId === currentUid,
-      avatar: PresetAvatarModel.fromRaw(raw?.avatar) ?? DEFAULT_AVATAR,
+      avatar: PublicAvatarModel.fromRaw(raw?.avatar) ?? DEFAULT_AVATAR,
+      ...readLeaderboardMirrors(
+        raw?.lastCheckInDay,
+        raw?.monthKey,
+        raw?.monthlyGain,
+        raw?.focusTag,
+      ),
     };
   },
 
@@ -51,12 +65,19 @@ export const LeaderboardEntryModel = {
     stats: LeaderboardStats,
     handle: string | null,
     points: number,
+    sources: LeaderboardMirrorSources = {},
   ): LeaderboardEntryDto {
     return {
       handle: handle ?? buildAnonymousHandle(uid),
       currentDays: stats.currentDays,
       bestDays: stats.bestDays,
       points,
+      ...readLeaderboardMirrors(
+        sources.streak?.lastCheckInDay,
+        sources.stats?.monthKey,
+        sources.stats?.monthlyGain,
+        sources.focus?.tagId,
+      ),
     };
   },
 };

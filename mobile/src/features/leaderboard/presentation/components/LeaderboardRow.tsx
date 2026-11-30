@@ -1,96 +1,117 @@
-import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import React, { useState } from 'react';
+import { I18nManager, Pressable, Text, View } from 'react-native';
+import { ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '@core/theme';
-import { PresetAvatarView, StatusBadge, SurfaceCard } from '@core/ui';
+import { StatusBadge, SurfaceCard } from '@core/ui';
 import {
   LeaderboardEntry,
   LeaderboardMetric,
-} from '@features/leaderboard/domain/entities/LeaderboardEntry';
+} from '../../domain/entities/LeaderboardEntry';
+import { getRowBadge } from '../../domain/entities/LeaderboardStanding';
+import { getTierProgress } from '../../domain/entities/Tier';
+import { useRankingLabels } from '../hooks/useRankingLabels';
+import { RankingAvatar } from './RankingAvatar';
 
-import { LeaderboardRank } from './LeaderboardRank';
-
-interface LeaderboardRowProps {
+interface Props {
   entry: LeaderboardEntry;
   metric: LeaderboardMetric;
+  today: number;
 }
 
-export function LeaderboardRow({
-  entry,
-  metric,
-}: LeaderboardRowProps): React.JSX.Element {
+export function LeaderboardRow({ entry, metric, today }: Props) {
   const { theme } = useTheme();
   const { t } = useTranslation();
-
+  const { metricValue, rowLabel } = useRankingLabels();
+  const [expanded, setExpanded] = useState(false);
+  const Chevron = expanded
+    ? ChevronDown
+    : I18nManager.isRTL
+    ? ChevronLeft
+    : ChevronRight;
+  const badge = getRowBadge(entry.currentDays, entry.lastCheckInDay, today);
+  const rank = t('leaderboard.rankShort', { val: entry.rank });
+  const value = metricValue(entry, metric);
+  const focus = entry.focusTag
+    ? t(`leaderboard.focus.tags.${entry.focusTag}`)
+    : undefined;
   return (
     <SurfaceCard
       elevated={entry.isCurrentUser}
-      style={[
-        styles.row,
-        { paddingVertical: theme.spacing.sm, gap: theme.spacing.md },
-        entry.isCurrentUser ? { borderColor: theme.colors.primary } : undefined,
-      ]}
+      style={{ padding: theme.spacing.sm }}
     >
-      <LeaderboardRank rank={entry.rank} />
-
-      <PresetAvatarView avatar={entry.avatar} size={theme.spacing.xl} />
-
-      <View style={[styles.info, { gap: theme.spacing.xs }]}>
-        <View style={[styles.nameRow, { gap: theme.spacing.sm }]}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={rowLabel(entry, value, badge, focus)}
+        accessibilityState={{ expanded }}
+        onPress={() => setExpanded(!expanded)}
+        style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: theme.spacing.sm,
+          minHeight: theme.spacing.xxl,
+        }}
+      >
+        <Text
+          style={[
+            theme.typography.caption,
+            { color: theme.colors.textSecondary },
+          ]}
+        >
+          {rank}
+        </Text>
+        <RankingAvatar avatar={entry.avatar} size={theme.spacing.xl} />
+        <View style={{ flex: 1, gap: theme.spacing.xs }}>
           <Text
             numberOfLines={1}
             style={[
               theme.typography.bodyStrong,
-              styles.handle,
               { color: theme.colors.textPrimary },
             ]}
           >
             {entry.handle}
           </Text>
-          {entry.isCurrentUser ? (
-            <StatusBadge label={t('leaderboard.youBadge')} tone="primary" />
+          {badge ? (
+            <StatusBadge
+              tone={badge === 'hotStreak' ? 'streak' : 'milestone'}
+              label={t(`leaderboard.badges.${badge}`)}
+            />
+          ) : null}
+          {focus ? (
+            <Text
+              style={[
+                theme.typography.micro,
+                { color: theme.colors.textSecondary },
+              ]}
+            >
+              {focus}
+            </Text>
           ) : null}
         </View>
-        {metric === 'streak' ? (
-          <Text
-            style={[
-              theme.typography.micro,
-              styles.tabular,
-              { color: theme.colors.textMuted },
-            ]}
-          >
-            {t('leaderboard.bestShort', { count: entry.bestDays })}
-          </Text>
-        ) : null}
-      </View>
-
-      <Text
-        style={[
-          theme.typography.h2,
-          styles.tabular,
-          {
-            color:
-              metric === 'points'
-                ? theme.colors.milestone
-                : theme.colors.streak,
-          },
-        ]}
-      >
-        {metric === 'points'
-          ? t('leaderboard.pointsShort', { count: entry.points })
-          : t('leaderboard.daysShort', { count: entry.currentDays })}
-      </Text>
+        <Text
+          style={[theme.typography.bodyStrong, { color: theme.colors.streak }]}
+        >
+          {value}
+        </Text>
+        <Chevron color={theme.colors.textSecondary} size={theme.spacing.md} />
+      </Pressable>
+      {expanded ? (
+        <Text
+          style={[
+            theme.typography.caption,
+            { color: theme.colors.textSecondary, paddingTop: theme.spacing.sm },
+          ]}
+        >
+          {t('leaderboard.rowDetails', {
+            tier: t(
+              `leaderboard.tiers.${
+                getTierProgress(entry.currentDays).tier
+              }.name`,
+            ),
+            count: entry.bestDays,
+          })}
+        </Text>
+      ) : null}
     </SurfaceCard>
   );
 }
-
-const styles = StyleSheet.create({
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  info: { flex: 1 },
-  handle: { flexShrink: 1 },
-  nameRow: { flexDirection: 'row', alignItems: 'center' },
-  tabular: { fontVariant: ['tabular-nums'] },
-});

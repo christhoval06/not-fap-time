@@ -1,6 +1,13 @@
 import { Result } from '@core/errors/AppError';
 
+/** Where the avatar photo comes from. */
+export type PhotoSource = 'library' | 'camera';
+
 export interface PhotoPicker {
-  /** Resolves to a data URI, or null when the user cancels. */
-  pickPhoto(): Promise<Result<string | null>>;
+  /**
+   * Lets the user pick or take a photo and crop it to a 1:1 square.
+   * Resolves to a local `file://` URI of the cropped JPEG, or null when the
+   * user cancels.
+   */
+  pickPhoto(source: PhotoSource): Promise<Result<string | null>>;
 }

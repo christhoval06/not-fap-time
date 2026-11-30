@@ -6,8 +6,8 @@ import { useTranslation } from 'react-i18next';
 import { useTheme } from '@core/theme';
 import { CalendarScreen } from '@features/calendar/presentation/screens/CalendarScreen';
 import { StreakScreen } from '@features/streak/presentation/screens/StreakScreen';
-import { LeaderboardScreen } from '@features/leaderboard/presentation/screens/LeaderboardScreen';
 
+import { RanksStack, RanksStackParamList } from './RanksStack';
 import { GroupsStack } from './GroupsStack';
 import { ProfileStack, ProfileStackParamList } from './ProfileStack';
 
@@ -16,7 +16,7 @@ const Tab = createBottomTabNavigator();
 export type RootTabParamList = {
   Home: undefined;
   Calendar: undefined;
-  Leaderboard: undefined;
+  Leaderboard: NavigatorScreenParams<RanksStackParamList> | undefined;
   Groups: undefined;
   Profile: NavigatorScreenParams<ProfileStackParamList> | undefined;
 };
@@ -79,7 +79,7 @@ export function RootTabs(): React.JSX.Element {
       />
       <Tab.Screen
         name="Leaderboard"
-        component={LeaderboardScreen}
+        component={RanksStack}
         options={{
           tabBarLabel: t('tabs.leaderboard'),
           tabBarIcon: renderLeaderboardIcon,

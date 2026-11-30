@@ -5,7 +5,10 @@ import {
   LeaderboardMetric,
 } from '@features/leaderboard/domain/entities/LeaderboardEntry';
 import { LeaderboardStats } from '@features/leaderboard/domain/entities/LeaderboardStats';
-import { LeaderboardRepository } from '@features/leaderboard/domain/repository/LeaderboardRepository';
+import {
+  LeaderboardRankingsRepository,
+  LeaderboardRepository,
+} from '@features/leaderboard/domain/repository/LeaderboardRepository';
 import { StreakStatsProvider } from '@features/leaderboard/domain/repository/StreakStatsProvider';
 import { GetLeaderboardUseCase } from '@features/leaderboard/domain/usecases/GetLeaderboardUseCase';
 import { SyncMyLeaderboardEntryUseCase } from '@features/leaderboard/domain/usecases/SyncMyLeaderboardEntryUseCase';
@@ -21,11 +24,21 @@ class FakeStatsProvider implements StreakStatsProvider {
   }
 }
 
-class InMemoryLeaderboardRepository implements LeaderboardRepository {
+class InMemoryLeaderboardRepository
+  implements LeaderboardRepository, LeaderboardRankingsRepository
+{
   public published: LeaderboardStats[] = [];
   async getTopEntries(
     _limitCount?: number,
     _sortBy?: LeaderboardMetric,
+    _monthKey?: string,
+  ): Promise<Result<LeaderboardEntry[]>> {
+    return ok([]);
+  }
+  async getFriendsEntries(
+    _ids: readonly string[],
+    _metric: LeaderboardMetric,
+    _monthKey: string,
   ): Promise<Result<LeaderboardEntry[]>> {
     return ok([]);
   }
@@ -91,18 +104,40 @@ describe('SyncMyLeaderboardEntryUseCase', () => {
 });
 
 describe('GetLeaderboardUseCase', () => {
-  it('defaults to streaks and forwards an explicit points sort', async () => {
+  it('uses the requested global metric and supplies the local month', async () => {
     const repository = new InMemoryLeaderboardRepository();
     const read = jest.spyOn(repository, 'getTopEntries');
-    const useCase = new GetLeaderboardUseCase(repository);
+    const useCase = new GetLeaderboardUseCase(
+      repository,
+      { execute: async () => ok([]) },
+      () => '2026-11',
+    );
 
-    await useCase.execute();
-    await useCase.execute(25, 'points');
+    await useCase.execute({ scope: 'global', metric: 'streak' });
+    await useCase.execute({ scope: 'global', metric: 'points' });
 
     expect(read.mock.calls).toEqual([
-      [50, 'streak'],
-      [25, 'points'],
+      [50, 'streak', '2026-11'],
+      [50, 'points', '2026-11'],
     ]);
+  });
+
+  it('reads friend IDs for friends scope and skips reads for squads', async () => {
+    const repository = new InMemoryLeaderboardRepository();
+    const read = jest.spyOn(repository, 'getFriendsEntries');
+    const useCase = new GetLeaderboardUseCase(
+      repository,
+      { execute: async () => ok(['friend']) },
+      () => '2026-11',
+    );
+
+    expect(
+      await useCase.execute({ scope: 'squads', metric: 'streak' }),
+    ).toEqual(ok([]));
+    expect(
+      await useCase.execute({ scope: 'friends', metric: 'monthly' }),
+    ).toEqual(ok([]));
+    expect(read.mock.calls).toEqual([[['friend'], 'monthly', '2026-11']]);
   });
 });
 

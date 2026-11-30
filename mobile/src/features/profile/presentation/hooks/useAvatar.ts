@@ -8,6 +8,7 @@ import {
   DEFAULT_AVATAR,
   PresetAvatar,
 } from '@features/profile/domain/entities/Avatar';
+import { PhotoSource } from '@features/profile/domain/repository/PhotoPicker';
 import { useCurrentAvatar } from './AvatarProvider';
 
 export type AvatarError = 'save' | 'pick' | null;
@@ -27,7 +28,7 @@ export interface UseAvatarState {
   closeEditor: () => void;
   selectIcon: (iconId: AvatarIconId) => void;
   selectTone: (toneId: AvatarToneId) => void;
-  pickPhoto: () => Promise<void>;
+  pickPhoto: (source: PhotoSource) => Promise<void>;
   removePhoto: () => void;
   save: () => Promise<void>;
 }
@@ -67,13 +68,13 @@ export function useAvatar(): UseAvatarState {
     [draftPreset],
   );
 
-  const pickPhoto = useCallback(async () => {
+  const pickPhoto = useCallback(async (source: PhotoSource) => {
     if (!featureFlags.avatarPhotos) {
       return;
     }
     setBusy(true);
     setError(null);
-    const result = await container.profile.pickAvatarPhoto.execute();
+    const result = await container.profile.pickAvatarPhoto.execute(source);
     if (!result.ok) {
       setError('pick');
     } else if (result.data) {

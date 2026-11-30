@@ -8,7 +8,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Check, ImagePlus, Trash2 } from 'lucide-react-native';
+import { Camera, Check, ImagePlus, Trash2 } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '@core/theme';
 import {
@@ -98,9 +98,16 @@ export function AvatarPickerModal({
               <AppButton
                 label={t('profile.avatar.choosePhoto')}
                 variant="secondary"
-                onPress={() => void pickPhoto()}
+                onPress={() => void pickPhoto('library')}
                 disabled={busy}
                 leading={<ImagePlus color={theme.colors.streak} size={18} />}
+              />
+              <AppButton
+                label={t('profile.avatar.takePhoto')}
+                variant="secondary"
+                onPress={() => void pickPhoto('camera')}
+                disabled={busy}
+                leading={<Camera color={theme.colors.streak} size={18} />}
               />
               {usingPhoto ? (
                 <AppButton
@@ -217,6 +224,7 @@ export function AvatarPickerModal({
               <AppButton
                 label={t('profile.avatar.save')}
                 onPress={() => void save()}
+                busy={busy}
                 disabled={busy}
               />
             </View>
