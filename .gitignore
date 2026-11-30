@@ -1,12 +1,84 @@
-# Logs
-*.log
-firepit-log.txt
-
-# Dependencies
-node_modules/
-
-# OS
+# --- OS ---
 .DS_Store
+Thumbs.db
 
-# Mobile release artifacts
+# --- Editors / IDEs ---
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+*.swo
+*.iml
+
+# --- Logs ---
+*.log
+logs/
+firepit-log.txt
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# --- Dependencies ---
+node_modules/
+.npm/
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+
+# --- Environment / secrets ---
+.env
+.env.*
+!.env.example
+*.local
+*.keystore
+!mobile/android/app/debug.keystore
+*.jks
+*.p8
+*.p12
+*.mobileprovision
+.claude/settings.local.json
+**/.claude/settings.local.json
+
+# --- Build outputs & caches ---
+dist/
+dist-ssr/
+build/
+coverage/
+.nyc_output/
+*.tsbuildinfo
+.eslintcache
+.cache/
+
+# --- Mobile: React Native ---
 mobile/dist/
+mobile/vendor/
+mobile/assets/brand/generated/
+.metro-health-check*
+*.jsbundle
+
+# --- Mobile: iOS ---
+mobile/ios/Pods/
+mobile/ios/build/
+**/xcuserdata/
+DerivedData/
+*.xcuserstate
+**/.xcode.env.local
+*.ipa
+*.dSYM.zip
+
+# --- Mobile: Android ---
+.gradle/
+.cxx/
+.kotlin/
+local.properties
+*.apk
+*.aab
+*.hprof
+
+# --- Server: Firebase ---
+server/functions/lib/
+.firebase/
+*-debug.log
+ui-debug.log
