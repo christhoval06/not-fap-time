@@ -4,6 +4,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '@core/theme';
 import { AppHeader } from '@core/ui';
+import { LiveFeed } from '@features/feed/presentation/components/LiveFeed';
+import { useFeedTimeline } from '@features/feed/presentation/hooks/useFeedTimeline';
 import { ActiveSquads } from '../components/ActiveSquads';
 import { CommunityActions } from '../components/CommunityActions';
 import { CommunityDiscovery } from '../components/CommunityDiscovery';
@@ -13,6 +15,7 @@ export function GroupsScreen(): React.JSX.Element {
   const { theme } = useTheme();
   const { t } = useTranslation();
   const page = useCommunityScreen();
+  const feed = useFeedTimeline(page.groups.groups);
   return (
     <SafeAreaView
       edges={['top']}
@@ -37,8 +40,11 @@ export function GroupsScreen(): React.JSX.Element {
             tintColor={theme.colors.primary}
             colors={[theme.colors.primary]}
             progressBackgroundColor={theme.colors.surface}
-            refreshing={page.refreshing}
-            onRefresh={page.refresh}
+            refreshing={page.refreshing || feed.refreshing}
+            onRefresh={() => {
+              void page.refresh();
+              void feed.refresh();
+            }}
           />
         }
         contentContainerStyle={{
@@ -48,6 +54,11 @@ export function GroupsScreen(): React.JSX.Element {
       >
         <CommunityDiscovery page={page} />
         <ActiveSquads page={page} />
+        <LiveFeed
+          squads={page.groups.groups}
+          squadsLoading={page.groups.loading}
+          feed={feed}
+        />
         <CommunityActions page={page} />
       </ScrollView>
     </SafeAreaView>

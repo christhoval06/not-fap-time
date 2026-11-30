@@ -97,6 +97,7 @@ import { SendTestReminderUseCase } from '@features/reminders/domain/usecases/Sen
 import { SyncCheckInRemindersUseCase } from '@features/reminders/domain/usecases/SyncCheckInRemindersUseCase';
 import { UpdateReminderSettingsUseCase } from '@features/reminders/domain/usecases/UpdateReminderSettingsUseCase';
 import { buildSquadDependencies } from './squads';
+import { buildFeedDependencies } from './feed';
 
 const cryptoService = new NativeE2ECryptoService();
 const authRepository = new FirebaseAuthRepository();
@@ -176,6 +177,7 @@ const chatRepository = new FirebaseChatRepository(
 );
 
 export const container = {
+  feed: buildFeedDependencies(authRepository, cryptoService),
   streak: {
     getStreak: new GetStreakUseCase(streakRepository),
     checkInToday: new CheckInTodayUseCase(streakRepository),

@@ -5,9 +5,13 @@ import { useTheme } from '@core/theme';
 import { ManageSquadScreen } from '@features/groups/presentation/screens/ManageSquadScreen';
 import { GroupChatScreen } from '@features/chat/presentation/screens/GroupChatScreen';
 import { GroupsScreen } from '@features/groups/presentation/screens/GroupsScreen';
+import { FeedComposerScreen } from '@features/feed/presentation/screens/FeedComposerScreen';
+import { FeedPostScreen } from '@features/feed/presentation/screens/FeedPostScreen';
 
 export type GroupsStackParamList = {
   GroupsList: undefined;
+  FeedComposer: { groupId?: string };
+  FeedPost: { groupId: string; postId: string };
   ManageSquad: { groupId: string };
   GroupChat: { groupId: string; groupName: string };
 };
@@ -29,6 +33,16 @@ export function GroupsStack(): React.JSX.Element {
     >
       <Stack.Screen name="GroupsList" component={GroupsScreen} />
       <Stack.Screen name="GroupChat" component={GroupChatScreen} />
+      <Stack.Screen
+        name="FeedComposer"
+        component={FeedComposerScreen}
+        options={{ headerShown: true, title: t('feed.composerTitle') }}
+      />
+      <Stack.Screen
+        name="FeedPost"
+        component={FeedPostScreen}
+        options={{ headerShown: true, title: t('feed.postTitle') }}
+      />
       <Stack.Screen
         name="ManageSquad"
         component={ManageSquadScreen}

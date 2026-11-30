@@ -47,3 +47,8 @@ export {
 } from "./callable/squads";
 export {onGroupWrittenSyncDirectory} from "./triggers/squadDirectorySync";
 export {refreshSquadStats} from "./scheduled/squadStats";
+export {
+  onPostCommentWritten,
+  onPostDeleted,
+  onPostReactionWritten,
+} from "./triggers/feedCounters";
