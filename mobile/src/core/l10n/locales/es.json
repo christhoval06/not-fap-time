@@ -1,0 +1,541 @@
+{
+  "app": {
+    "name": "Not Fap Time",
+    "tagline": "Enfoque. Disciplina. Claridad."
+  },
+  "tabs": {
+    "home": "Inicio",
+    "streak": "Racha",
+    "calendar": "Calendario",
+    "leaderboard": "Ranking",
+    "groups": "Grupos",
+    "profile": "Perfil"
+  },
+  "header": {
+    "title": "NoFap",
+    "dashboard": "Panel",
+    "calendar": "Calendario y reflexión",
+    "urgeSos": "SOS de impulso"
+  },
+  "streak": {
+    "title": "Racha actual",
+    "quotes": {
+      "discipline": {
+        "text": "\"Disciplina es elegir entre lo que quieres ahora y lo que más quieres.\"",
+        "tag": "Estoico"
+      },
+      "urgePasses": {
+        "text": "\"Un impulso es una ola. Deja que suba, que rompa y obsérvala pasar sin actuar.\"",
+        "tag": "Impulsos"
+      },
+      "oneDay": {
+        "text": "\"No tienes que ganar para siempre. Solo tienes que ganar hoy.\"",
+        "tag": "Enfoque"
+      },
+      "slipNotFall": {
+        "text": "\"Un tropiezo es un momento, no tu identidad. Lo que haces después es lo que cuenta.\"",
+        "tag": "Recuperación"
+      },
+      "smallWins": {
+        "text": "\"Cada día que registras es un voto por la persona en la que te estás convirtiendo.\"",
+        "tag": "Hábitos"
+      },
+      "chooseFuture": {
+        "text": "\"Cinco minutos de placer no valen una semana de arrepentimiento. Elige la versión de ti que gana mañana.\"",
+        "tag": "Mentalidad"
+      },
+      "quietMind": {
+        "text": "\"Cuando tu mente haga ruido, mueve tu cuerpo. Una caminata rompe lo que la fuerza de voluntad sola no puede.\"",
+        "tag": "Práctica"
+      }
+    },
+    "quoteA11y": "Frase del día: {{quote}}",
+    "quoteExpandHint": "Toca dos veces para ver la frase completa",
+    "quoteCollapseHint": "Toca dos veces para ver menos",
+    "momentum": "Impulso intacto",
+    "tierBronze": "Iniciado de Bronce",
+    "tierSilver": "Vanguardia de Plata",
+    "tierGold": "Centinela de Oro",
+    "hoursUnbroken": "{{hours}} h sin romperla",
+    "dayUnit": "d",
+    "days_one": "{{count}} día",
+    "days_many": "{{count}} días",
+    "days_other": "{{count}} días",
+    "daysToMilestone_one": "Falta {{count}} día para {{tier}} (día {{target}})",
+    "daysToMilestone_many": "Faltan {{count}} días para {{tier}} (día {{target}})",
+    "daysToMilestone_other": "Faltan {{count}} días para {{tier}} (día {{target}})",
+    "allMilestonesReached": "Alcanzaste todas las metas",
+    "milestoneProgress": "{{percent}}% completado hacia el próximo nivel",
+    "nextMilestone": "Próxima meta: {{target}} días",
+    "bestStreak": "Mejor: {{count}} d",
+    "checkInCta": "Registrar el día de hoy",
+    "checkedIn": "Día registrado ✓ (día {{count}} completo)",
+    "resetCta": "Reiniciar racha",
+    "resetTitle": "¿Reiniciar tu racha?",
+    "resetMessage": "Cada reinicio es solo un dato. Regístralo con honestidad y sigue adelante.",
+    "resetConfirm": "Confirmar reinicio",
+    "cancel": "Cancelar",
+    "loading": "Cargando tu racha...",
+    "retry": "Intentar de nuevo"
+  },
+  "triage": {
+    "title": "¿Sientes un impulso ahorita?",
+    "subtitle": "Tómate un momento para respirar o prueba una de estas opciones.",
+    "coldWater": "Echarte agua fría",
+    "pushups": "20 lagartijas rápidas",
+    "walk": "Salir un rato",
+    "breatheCta": "Empezar respiración de 60 s"
+  },
+  "metrics": {
+    "sectionTitle": "Métricas de neurorrecuperación",
+    "estimate": "Estimado según tu racha",
+    "percent": "{{percent}}%",
+    "a11y": "{{label}}: {{value}}, {{stage}}",
+    "energy": {
+      "label": "Aumento de energía",
+      "stages": {
+        "starting": "Calentando",
+        "building": "Agarrando impulso",
+        "strong": "Vitalidad en aumento",
+        "peak": "Vitalidad al máximo"
+      }
+    },
+    "clarity": {
+      "label": "Niebla mental despejándose",
+      "stages": {
+        "starting": "La niebla se levanta",
+        "building": "El enfoque regresa",
+        "strong": "Enfoque más agudo",
+        "peak": "Mente clara"
+      }
+    },
+    "dopamine": {
+      "label": "Sensibilidad a la dopamina",
+      "stages": {
+        "starting": "Reiniciando",
+        "building": "Reequilibrando",
+        "strong": "Receptores sanando",
+        "peak": "Receptores renovados"
+      }
+    },
+    "sleep": {
+      "label": "Calidad del sueño",
+      "stages": {
+        "starting": "Adaptándote",
+        "building": "Descanso más profundo",
+        "strong": "Ritmo estable",
+        "peak": "Sueño reparador"
+      }
+    }
+  },
+  "anchors": {
+    "title": "Anclas diarias fundamentales",
+    "doneCount": "{{done}}/{{total}} listas",
+    "coldShower": "Baño con agua fría",
+    "mindfulness": "10 min de mindfulness",
+    "noTriggers": "Cero detonantes digitales antes de dormir",
+    "saveError": "No se pudieron guardar tus anclas. Intenta de nuevo."
+  },
+  "calendar": {
+    "title": "Calendario de hábitos",
+    "streakStat": "Racha",
+    "longestStat": "Más larga",
+    "successStat": "Éxito",
+    "daysUnit": "Días",
+    "cleanBadge": "limpio",
+    "cleanCount_one": "{{count}} día limpio",
+    "cleanCount_many": "{{count}} días limpios",
+    "cleanCount_other": "{{count}} días limpios",
+    "resetCount_one": "{{count}} reinicio",
+    "resetCount_many": "{{count}} reinicios",
+    "resetCount_other": "{{count}} reinicios",
+    "legendClean": "Limpio",
+    "legendReset": "Recaída (reflexiona)",
+    "legendMilestone": "Meta",
+    "legendToday": "Hoy",
+    "reflectionHeader": "Diario de reflexión",
+    "cleanFocused": "Limpio y enfocado",
+    "loggedSlip": "Recaída registrada",
+    "noReflection": "Todavía no hay reflexión para este día.",
+    "addReflectionCta": "+ Agregar reflexión / nota",
+    "reflectionModalTitle": "Reflexión diaria",
+    "reflectionPlaceholder": "¿Qué te ayudó a mantener el enfoque o qué te provocó un impulso hoy?",
+    "saveReflection": "Guardar nota",
+    "insightsTitle": "Detonantes y resiliencia",
+    "insightsPeriod": "Patrones",
+    "insightWindowTitle": "Horario más difícil",
+    "insightWindowEmpty": "Aún no hay reinicios con hora registrada. Sigue anotándolos.",
+    "insightWindows": {
+      "morning": "Mañana (05:00–11:59)",
+      "afternoon": "Tarde (12:00–16:59)",
+      "evening": "Noche (17:00–21:59)",
+      "lateNight": "Noche avanzada y madrugada (22:00–04:59)"
+    },
+    "insightResetCount_one": "{{count}} reinicio",
+    "insightResetCount_other": "{{count}} reinicios",
+    "insightConsistencyTitle": "Constancia de los registros",
+    "insightConsistencySummary": "{{checked}} de {{elapsed}} días con registro ({{rate}} %)",
+    "insightConsistencyEmpty": "Aún no hay datos para este mes",
+    "insightConsistencyLevels": {
+      "strong": "Alta",
+      "building": "En progreso",
+      "low": "Baja"
+    },
+    "loading": "Cargando calendario...",
+    "retry": "Intentar de nuevo"
+  },
+  "theme": {
+    "kineticDark": "Kinetic oscuro",
+    "kineticLight": "Kinetic claro",
+    "stealth": "Modo discreto"
+  },
+  "comingSoon": "{{feature}} llega en la próxima versión.",
+  "sos": {
+    "title": "SOS de impulso",
+    "subtitle": "Las ganas llegan a su pico y pasan en minutos. Quédate aquí 60 segundos.",
+    "inhale": "Inhala despacio...",
+    "hold": "Sostén...",
+    "exhale": "Exhala despacio...",
+    "secondsLeft": "Quedan {{seconds}} s",
+    "reminderTitle": "Recuerda",
+    "reminderBody": "Estás cambiando un impulso de 10 segundos por claridad, energía y respeto propio a largo plazo.",
+    "doneCta": "Ya tengo el control"
+  },
+  "profile": {
+    "headerSubtitle": "Tu progreso",
+    "settingsA11y": "Ajustes",
+    "sosHint": "Abre un ejercicio de respiración de 60 segundos",
+    "loading": "Cargando tu progreso...",
+    "retry": "Intentar de nuevo",
+    "identity": {
+      "title": "Miembro anónimo",
+      "badge": "Bóveda anónima",
+      "note": "Solo tú puedes ver este perfil."
+    },
+    "stats": {
+      "current": "Actual",
+      "longest": "Más larga",
+      "badges": "Insignias",
+      "days": "{{count}} d",
+      "badgesValue": "{{earned}}/{{total}}",
+      "daysA11y_one": "{{label}}: {{count}} día",
+      "daysA11y_many": "{{label}}: {{count}} días",
+      "daysA11y_other": "{{label}}: {{count}} días",
+      "badgesA11y": "{{earned}} de {{total}} insignias ganadas"
+    },
+    "milestones": {
+      "title": "Metas",
+      "count": "{{earned}} de {{total}}",
+      "next": "Próxima meta",
+      "daysToGo_one": "Falta {{count}} día",
+      "daysToGo_many": "Faltan {{count}} días",
+      "daysToGo_other": "Faltan {{count}} días",
+      "percent": "{{percent}}%",
+      "progressA11y": "{{percent}} por ciento del camino hacia {{name}}",
+      "allDone": "Alcanzaste todas las metas",
+      "allDoneBody": "Sigue registrando tus días. Tu racha sigue creciendo.",
+      "showEarned": "Ver insignias ganadas ({{count}})",
+      "hideEarned": "Ocultar insignias ganadas",
+      "noneYet": "Tu primera insignia se desbloquea a los 7 días.",
+      "tierDays_one": "{{count}} día",
+      "tierDays_many": "{{count}} días",
+      "tierDays_other": "{{count}} días",
+      "earnedA11y": "{{name}}, {{days}}, ganada",
+      "names": {
+        "spark": "Chispa de voluntad",
+        "balance": "Equilibrio de dopamina",
+        "severed": "Hábito cortado",
+        "vanguard": "Vanguardia de Hierro",
+        "rebirth": "Neurorrenacimiento"
+      }
+    },
+    "help": {
+      "title": "¿Necesitas ayuda ahora?",
+      "breathe": "Respirar",
+      "breatheHint": "Abre un ejercicio guiado de respiración de 60 segundos",
+      "crisis": "Línea de crisis",
+      "crisisHint": "Llama a la línea de crisis al {{phone}}",
+      "crisisPhone": "169",
+      "buddy": "Compañero",
+      "buddyHint": "Abre tus grupos de apoyo"
+    },
+    "slip": {
+      "title": "¿Tuviste una recaída?",
+      "body": "Regístrala y vuelve a empezar. Las insignias que ganaste se quedan contigo.",
+      "cta": "Registrar recaída",
+      "confirmTitle": "¿Registrar una recaída?",
+      "confirmBody": "Tu racha actual vuelve a 0. Tu mejor racha y tus insignias se mantienen. Puedes agregar una reflexión en el calendario.",
+      "confirm": "Registrar recaída",
+      "cancel": "Ahora no"
+    },
+    "avatar": {
+      "edit": "Editar avatar",
+      "editHint": "Elige un ícono, un color o una foto",
+      "title": "Tu avatar",
+      "preview": "Vista previa del avatar",
+      "choosePhoto": "Elegir foto",
+      "removePhoto": "Quitar foto",
+      "photoNote": "Las fotos se quedan en este dispositivo y nunca se suben. Con un ícono te mantienes totalmente anónimo.",
+      "iconTitle": "Ícono",
+      "colorTitle": "Color",
+      "save": "Guardar",
+      "cancel": "Cancelar",
+      "saveError": "No se pudo guardar tu avatar. Intenta de nuevo.",
+      "pickError": "No se pudieron abrir tus fotos. Revisa el acceso a fotos en Ajustes.",
+      "icons": {
+        "shield": "Escudo",
+        "flame": "Llama",
+        "mountain": "Montaña",
+        "moon": "Luna",
+        "zap": "Rayo",
+        "tree": "Árbol",
+        "compass": "Brújula",
+        "anchor": "Ancla",
+        "bird": "Pájaro",
+        "target": "Diana"
+      },
+      "tones": {
+        "streak": "Verde",
+        "primary": "Índigo",
+        "milestone": "Ámbar",
+        "reset": "Rosa",
+        "neutral": "Gris"
+      },
+      "openProfile": "Abrir tu perfil"
+    },
+    "username": {
+      "limit": {
+        "remaining_one": "Puedes cambiar tu nombre de usuario {{count}} vez más. Después de un cambio, esperarás {{days}} días para el siguiente.",
+        "remaining_other": "Puedes cambiar tu nombre de usuario {{count}} veces más. Después de un cambio, esperarás {{days}} días para el siguiente.",
+        "coolingDown_one": "Próximo cambio disponible el {{date}}. Te queda {{count}} cambio.",
+        "coolingDown_other": "Próximo cambio disponible el {{date}}. Te quedan {{count}} cambios.",
+        "reached": "Ya usaste los {{max}} cambios de nombre de usuario.",
+        "warning": "Puedes cambiar tu nombre de usuario {{max}} veces en total, con {{days}} días entre cada cambio."
+      },
+      "errors": {
+        "limit": "No puedes cambiar tu nombre de usuario ahora. Revisa cuándo estará disponible tu próximo cambio."
+      }
+    }
+  },
+  "leaderboard": {
+    "subtitle": "Vanguardia global",
+    "title": "Mejores rachas",
+    "youBadge": "Tú",
+    "daysShort": "{{count}} d",
+    "bestShort": "Mejor {{count}} d",
+    "yourRank": "Tu posición",
+    "unranked": "Registra tu día en Inicio para aparecer en el ranking.",
+    "empty": "Todavía no hay rachas en el ranking. ¡Registra tu día en Inicio para empezar!",
+    "loading": "Cargando ranking...",
+    "retry": "Intentar de nuevo"
+  },
+  "groups": {
+    "subtitle": "Círculos de apoyo",
+    "title": "Tus grupos",
+    "createCta": "+ Nuevo grupo",
+    "memberCount_one": "{{count}} miembro",
+    "memberCount_many": "{{count}} miembros",
+    "memberCount_other": "{{count}} miembros",
+    "e2eBadge": "E2E",
+    "empty": "Todavía no tienes grupos de apoyo. Crea uno para empezar un círculo cifrado.",
+    "createTitle": "Crear grupo privado",
+    "namePlaceholder": "Nombre del grupo (ej. Vanguardia de Hierro)",
+    "createConfirm": "Crear grupo",
+    "loading": "Cargando grupos...",
+    "retry": "Intentar de nuevo",
+    "joinCta": "Unirse con código",
+    "joinTitle": "Unirse a un grupo",
+    "joinPlaceholder": "Código de invitación (ej. ABCD-EFGH)",
+    "joinConfirm": "Unirme al grupo",
+    "joinError": "Ese código de invitación no es válido o ya venció."
+  },
+  "chat": {
+    "encryptedBadge": "Cifrado de extremo a extremo",
+    "placeholder": "Mensaje cifrado...",
+    "empty": "Los mensajes se cifran en tu dispositivo antes de salir de él.",
+    "decryptFallback": "[Cifrado en otro dispositivo]",
+    "loading": "Descifrando mensajes...",
+    "keyAwaiting": "Esperando que un miembro comparta la clave de cifrado con este dispositivo. Los mensajes se desbloquean automáticamente.",
+    "invite": {
+      "cta": "Invitar",
+      "title": "Invitar al grupo",
+      "generating": "Generando invitación...",
+      "body": "Comparte este código en privado. Vence el {{date}}.",
+      "share": "Compartir código",
+      "shareMessage": "Únete a mi grupo de apoyo en Not Fap Time con el código de invitación {{code}}",
+      "close": "Listo",
+      "error": "No se pudo crear la invitación. Intenta de nuevo."
+    }
+  },
+  "onboarding": {
+    "skip": "Omitir",
+    "next": "Continuar",
+    "getStarted": "Activar protección",
+    "slide1Title": "Construye un impulso imparable",
+    "slide1Desc": "Registra cada día, mira crecer tu racha y supera los impulsos con herramientas hechas para los momentos difíciles.",
+    "slide2Title": "Más fuertes juntos, y siempre anónimos",
+    "slide2Desc": "Únete a círculos pequeños y sube en el ranking con un seudónimo. Sin nombres reales ni correos visibles.",
+    "slide3Title": "Privado desde el diseño",
+    "slide3Desc": "Los chats grupales están cifrados de extremo a extremo con claves que nunca salen de tu celular, y la app se bloquea sola cuando la dejas.",
+    "back": "Atrás",
+    "pageA11y": "Página {{current}} de {{total}}",
+    "slide1Eyebrow": "Impulso diario",
+    "slide2Eyebrow": "Apoyo mutuo",
+    "slide3Eyebrow": "Privacidad primero"
+  },
+  "pinLock": {
+    "title": "Bienvenido de vuelta",
+    "subtitle": "Ingresa tu PIN para continuar",
+    "wrongPin": "PIN incorrecto. Intenta de nuevo.",
+    "delete": "Borrar dígito",
+    "biometricReason": "Desbloquear Not Fap Time",
+    "useBiometrics": "Desbloquear con Face ID / huella",
+    "subtitleBiometric": "Usa Face ID / huella o ingresa tu PIN",
+    "dotsA11y": "{{count}} de {{total}} dígitos ingresados"
+  },
+  "changePin": {
+    "current": {
+      "title": "Ingresa tu PIN actual",
+      "subtitle": "Confirma que eres tú antes de cambiar tu PIN"
+    },
+    "new": {
+      "title": "Elige un PIN nuevo",
+      "subtitle": "Elige 4 dígitos que te sea fácil recordar"
+    },
+    "confirm": {
+      "title": "Confirma tu PIN nuevo",
+      "subtitle": "Ingresa tu PIN nuevo otra vez"
+    },
+    "done": {
+      "title": "PIN actualizado",
+      "subtitle": "Usa tu PIN nuevo la próxima vez que desbloquees la app"
+    },
+    "doneButton": "Listo",
+    "errors": {
+      "wrongPin": "PIN incorrecto. Intenta de nuevo.",
+      "samePin": "Elige un PIN distinto al actual.",
+      "mismatch": "Los PIN no coinciden. Elige tu PIN nuevo otra vez.",
+      "saveFailed": "No se pudo guardar tu PIN nuevo. Intenta de nuevo."
+    }
+  },
+  "privacyShield": {
+    "protected": "Protegido",
+    "hint": "Contenido oculto mientras la app está en segundo plano."
+  },
+  "settings": {
+    "title": "Ajustes",
+    "back": "Atrás",
+    "language": {
+      "title": "Idioma",
+      "systemDefault": "Predeterminado del sistema",
+      "nativeName": "Español",
+      "saveError": "No se pudo guardar tu preferencia de idioma. Inténtalo de nuevo."
+    },
+    "appearance": {
+      "title": "Apariencia",
+      "footer": "El modo discreto es monocromático y sobrio, para usarlo en público.",
+      "kineticDarkDesc": "Aspecto oscuro predeterminado",
+      "kineticLightDesc": "Aspecto claro para el día",
+      "stealthDesc": "Monocromático, llama menos la atención"
+    },
+    "security": {
+      "title": "Privacidad y seguridad",
+      "appLock": "Bloqueo de la app",
+      "appLockDesc": "Pedir tu PIN al abrir y al regresar",
+      "changePin": "Cambiar PIN",
+      "changePinDesc": "Elige tu propio código de 4 dígitos",
+      "biometric": "Face ID / huella",
+      "biometricDesc": "Desbloquear sin escribir tu PIN",
+      "biometricNeedsLock": "Primero activa el bloqueo de la app",
+      "hideSwitcher": "Ocultar en el selector de apps",
+      "hideSwitcherDesc": "Cubrir la pantalla cuando sales de la app"
+    },
+    "feedback": {
+      "title": "Respuesta háptica",
+      "haptics": "Vibración",
+      "hapticsDesc": "Vibrar al registrar el día, al ingresar el PIN y en la guía de respiración"
+    },
+    "data": {
+      "title": "Tus datos",
+      "export": "Exportar respaldo cifrado",
+      "exportDesc": "PDF, cifrado en este dispositivo",
+      "soon": "Pronto",
+      "footer": "Tus registros se cifran en este dispositivo antes de sincronizarse."
+    },
+    "support": {
+      "title": "Ayuda",
+      "crisis": "Línea de crisis",
+      "crisisDesc": "Gratis y confidencial, 24/7"
+    },
+    "saveError": "No se pudo guardar ese ajuste. Intenta de nuevo."
+  },
+  "securityIntro": {
+    "title": "Tu espacio está protegido",
+    "subtitle": "Not Fap Time te pide un PIN cada vez que la abres, así tu progreso es solo tuyo.",
+    "pinLabel": "TU PIN",
+    "pinWarning": "Memorízalo ahora. No lo volveremos a mostrar.",
+    "pinA11y": "Tu PIN es {{digits}}",
+    "howTitle": "Cómo estás protegido",
+    "lockTitle": "Se bloquea automáticamente",
+    "lockDesc": "Al abrir y cada vez que sales de la app.",
+    "shieldTitle": "Oculta en el selector de apps",
+    "shieldDesc": "Una pantalla de privacidad cubre tu contenido.",
+    "biometricTitle": "Desbloquea con Face ID / huella",
+    "biometricDesc": "Más rápido que escribir tu PIN.",
+    "settingsTitle": "Tú tienes el control",
+    "settingsDesc": "Cambia esto cuando quieras en Ajustes.",
+    "footer": "Tu PIN se guarda solo en este dispositivo.",
+    "cta": "Ya memoricé mi PIN"
+  },
+  "reminders": {
+    "notification": {
+      "title": "Registro diario",
+      "body": "Tómate un minuto para registrar el día de hoy.",
+      "channel": "Recordatorios diarios"
+    },
+    "settings": {
+      "title": "Recordatorios",
+      "daily": "Recordatorio de registro diario",
+      "dailyDesc": "Solo si todavía no has registrado ese día",
+      "time": "Hora del recordatorio",
+      "timeA11y": "Hora del recordatorio, {{time}}",
+      "timeHint": "Abre una lista de horas para elegir",
+      "permissionOff": "Las notificaciones están desactivadas",
+      "permissionOffDesc": "Permite las notificaciones en los ajustes del sistema para recibir recordatorios",
+      "testSoundDisabled": "El sonido de las notificaciones está desactivado en los ajustes del sistema.",
+      "openSoundSettings": "Abrir ajustes del sistema",
+      "footer": "Se programa solo en este dispositivo. El texto de la notificación es neutral."
+    },
+    "picker": {
+      "title": "Hora del recordatorio",
+      "subtitle": "Elige a qué hora quieres el recordatorio.",
+      "cancel": "Cancelar"
+    }
+  },
+  "auth": {
+    "signIn": {
+      "subtitle": "Disciplina sin vergüenza. Inicia sesión para unirte a la hermandad.",
+      "privacyTitle": "Tu privacidad",
+      "anonymousTitle": "Anónimo para otros miembros",
+      "anonymousDesc": "Apareces con un seudónimo. Tu nombre y correo nunca se muestran en clasificaciones ni grupos.",
+      "encryptedTitle": "Chat cifrado de extremo a extremo",
+      "encryptedDesc": "Los mensajes de grupo se cifran en tu teléfono antes de salir de él.",
+      "lockTitle": "Bloqueo de app y escudo de privacidad",
+      "lockDesc": "Un PIN o la biometría mantienen la app privada en tu dispositivo.",
+      "continue": {
+        "apple": "Continuar con Apple",
+        "google": "Continuar con Google"
+      },
+      "busy": {
+        "apple": "Iniciando sesión con Apple…",
+        "google": "Iniciando sesión con Google…"
+      },
+      "footer": "Apple o Google solo verifican que eres una persona real. Nunca publicamos nada ni compartimos tu correo.",
+      "errors": {
+        "network": "No se pudo conectar. Revisa tu conexión a internet e inténtalo de nuevo.",
+        "generic": "No pudimos iniciar tu sesión. Inténtalo de nuevo.",
+        "unavailable": "No hay ningún método de inicio de sesión disponible en este dispositivo."
+      }
+    }
+  }
+}

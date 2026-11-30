@@ -1,0 +1,597 @@
+{
+  "app": {
+    "name": "Not Fap Time",
+    "tagline": "Focus. Discipline. Clarity."
+  },
+  "tabs": {
+    "home": "Home",
+    "streak": "Streak",
+    "calendar": "Calendar",
+    "leaderboard": "Ranks",
+    "groups": "Groups",
+    "profile": "Profile"
+  },
+  "header": {
+    "title": "NoFap",
+    "dashboard": "Dashboard",
+    "calendar": "Calendar & Reflection",
+    "urgeSos": "Urge SOS"
+  },
+  "streak": {
+    "title": "Current Streak",
+    "quotes": {
+      "discipline": {
+        "text": "\"Discipline is choosing between what you want now and what you want most.\"",
+        "tag": "Stoic"
+      },
+      "urgePasses": {
+        "text": "\"An urge is a wave. Let it rise, let it break, and watch it pass without acting on it.\"",
+        "tag": "Urges"
+      },
+      "oneDay": {
+        "text": "\"You don't have to win forever. You only have to win today.\"",
+        "tag": "Focus"
+      },
+      "slipNotFall": {
+        "text": "\"A slip is a moment, not your identity. What you do next is what counts.\"",
+        "tag": "Recovery"
+      },
+      "smallWins": {
+        "text": "\"Every day you check in is a vote for the person you are becoming.\"",
+        "tag": "Habits"
+      },
+      "chooseFuture": {
+        "text": "\"Five minutes of pleasure is not worth a week of regret. Choose the version of you that wins tomorrow.\"",
+        "tag": "Mindset"
+      },
+      "quietMind": {
+        "text": "\"When your mind gets loud, move your body. A walk can break what willpower alone can't.\"",
+        "tag": "Practice"
+      }
+    },
+    "quoteA11y": "Daily quote: {{quote}}",
+    "quoteExpandHint": "Double tap to show the full quote",
+    "quoteCollapseHint": "Double tap to show less",
+    "momentum": "Momentum Unbroken",
+    "tierBronze": "Bronze Initiate",
+    "tierSilver": "Silver Vanguard",
+    "tierGold": "Gold Sentinel",
+    "hoursUnbroken": "{{hours}}h unbroken",
+    "dayUnit": "d",
+    "days_one": "{{count}} Day",
+    "days_other": "{{count}} Days",
+    "daysToMilestone_one": "{{count}} day to {{tier}} (Day {{target}})",
+    "daysToMilestone_other": "{{count}} days to {{tier}} (Day {{target}})",
+    "allMilestonesReached": "Every milestone reached",
+    "milestoneProgress": "{{percent}}% completed toward next tier",
+    "nextMilestone": "Next milestone: {{target}} days",
+    "bestStreak": "Best: {{count}}d",
+    "checkInCta": "Check In Today",
+    "checkedIn": "Checked In Today ✓ (Day {{count}} Complete)",
+    "resetCta": "Reset Streak",
+    "resetTitle": "Reset your streak?",
+    "resetMessage": "Every reset is just data. Log it honestly and keep moving forward.",
+    "resetConfirm": "Confirm Reset",
+    "cancel": "Cancel",
+    "loading": "Loading your streak...",
+    "retry": "Try Again"
+  },
+  "triage": {
+    "title": "Feeling an urge right now?",
+    "subtitle": "Take a moment to breathe or try one of the quick resets below.",
+    "coldWater": "Ice Water Splash",
+    "pushups": "20 Fast Pushups",
+    "walk": "Step Outside",
+    "breatheCta": "Start 60-second breathing"
+  },
+  "metrics": {
+    "sectionTitle": "Neuro-Recovery Metrics",
+    "estimate": "Estimated from your streak",
+    "percent": "{{percent}}%",
+    "a11y": "{{label}}: {{value}}, {{stage}}",
+    "energy": {
+      "label": "Energy Surge",
+      "stages": {
+        "starting": "Warming up",
+        "building": "Gaining momentum",
+        "strong": "Vitality rising",
+        "peak": "Peak vitality"
+      }
+    },
+    "clarity": {
+      "label": "Brain Fog Clearing",
+      "stages": {
+        "starting": "Fog lifting",
+        "building": "Focus returning",
+        "strong": "Sharper focus",
+        "peak": "Clear mind"
+      }
+    },
+    "dopamine": {
+      "label": "Dopamine Sensitivity",
+      "stages": {
+        "starting": "Resetting",
+        "building": "Rebalancing",
+        "strong": "Receptors healing",
+        "peak": "Receptor uplift"
+      }
+    },
+    "sleep": {
+      "label": "Sleep Quality",
+      "stages": {
+        "starting": "Settling in",
+        "building": "Deeper rest",
+        "strong": "Steady rhythm",
+        "peak": "Restorative sleep"
+      }
+    }
+  },
+  "anchors": {
+    "title": "Foundational Daily Anchors",
+    "doneCount": "{{done}}/{{total}} Done",
+    "coldShower": "Cold Shower",
+    "mindfulness": "10m Mindfulness",
+    "noTriggers": "Zero Digital Triggers before sleep",
+    "saveError": "Couldn't save your anchors. Try again."
+  },
+  "calendar": {
+    "title": "Habit Calendar",
+    "streakStat": "Streak",
+    "longestStat": "Longest",
+    "successStat": "Success",
+    "daysUnit": "Days",
+    "cleanBadge": "clean",
+    "cleanCount_one": "{{count}} Clean Day",
+    "cleanCount_other": "{{count}} Clean Days",
+    "resetCount_one": "{{count}} Reset",
+    "resetCount_other": "{{count}} Resets",
+    "legendClean": "Clean",
+    "legendReset": "Slip (Reflect)",
+    "legendMilestone": "Milestone",
+    "legendToday": "Today",
+    "reflectionHeader": "Reflection Journal",
+    "cleanFocused": "Clean & Focused",
+    "loggedSlip": "Slip Logged",
+    "noReflection": "No reflection logged for this day yet.",
+    "addReflectionCta": "+ Add Reflection / Note",
+    "reflectionModalTitle": "Daily Reflection",
+    "reflectionPlaceholder": "What helped you stay focused or triggered an urge today?",
+    "saveReflection": "Save Note",
+    "insightsTitle": "Trigger & Resilience Insights",
+    "insightsPeriod": "Patterns",
+    "insightWindowTitle": "Most Challenging Window",
+    "insightWindowEmpty": "No timed resets yet — keep logging",
+    "insightWindows": {
+      "morning": "Morning (5:00–11:59 AM)",
+      "afternoon": "Afternoon (12:00–4:59 PM)",
+      "evening": "Evening (5:00–9:59 PM)",
+      "lateNight": "Late night (10:00 PM – 4:59 AM)"
+    },
+    "insightResetCount_one": "{{count}} reset",
+    "insightResetCount_other": "{{count}} resets",
+    "insightConsistencyTitle": "Check-in Consistency",
+    "insightConsistencySummary": "{{checked}} of {{elapsed}} days checked in ({{rate}}%)",
+    "insightConsistencyEmpty": "No data for this month yet",
+    "insightConsistencyLevels": {
+      "strong": "Strong",
+      "building": "Building",
+      "low": "Low"
+    },
+    "loading": "Loading calendar...",
+    "retry": "Try Again"
+  },
+  "theme": {
+    "kineticDark": "Kinetic Dark",
+    "kineticLight": "Kinetic Light",
+    "stealth": "Stealth Mode"
+  },
+  "comingSoon": "{{feature}} coming in the next milestone.",
+  "sos": {
+    "title": "Urge SOS",
+    "subtitle": "Cravings peak and pass within minutes. Stay here for 60 seconds.",
+    "inhale": "Inhale slowly...",
+    "hold": "Hold...",
+    "exhale": "Exhale slowly...",
+    "secondsLeft": "{{seconds}}s remaining",
+    "reminderTitle": "Remember",
+    "reminderBody": "You are trading a 10-second impulse for long-term clarity, energy, and self-respect.",
+    "doneCta": "I'm Back in Control"
+  },
+  "profile": {
+    "headerSubtitle": "Your progress",
+    "settingsA11y": "Settings",
+    "sosHint": "Opens a 60-second breathing exercise",
+    "loading": "Loading your progress...",
+    "retry": "Try again",
+    "identity": {
+      "title": "Anonymous member",
+      "badge": "Anonymous vault",
+      "note": "Only you can see this profile."
+    },
+    "account": {
+      "title": "Secure your streak",
+      "body": "Link Apple or Google to protect your streak and unlock a custom username. Your email stays private, and you can keep your anonymous name.",
+      "loading": "Loading account details…",
+      "linkedBadge": "Linked account",
+      "continue": {
+        "apple": "Continue with Apple",
+        "google": "Continue with Google"
+      },
+      "linking": {
+        "apple": "Linking Apple…",
+        "google": "Linking Google…"
+      },
+      "linkedWith": {
+        "apple": "Linked with Apple",
+        "google": "Linked with Google"
+      },
+      "errors": {
+        "load": "Couldn't load your account details. Try again.",
+        "conflict": "This Apple or Google account is already linked to another member. Try a different account.",
+        "network": "Couldn't connect. Check your internet connection and try again.",
+        "link": "Couldn't link your account. Try again."
+      }
+    },
+    "username": {
+      "publicName": "Public name",
+      "anonymousName": "Anonymous name",
+      "choose": "Choose username",
+      "change": "Change username",
+      "editorTitle": "Edit username",
+      "inputLabel": "Username",
+      "inputHint": "{{min}}–{{max}} letters, numbers or _",
+      "save": "Save",
+      "saving": "Saving…",
+      "cancel": "Cancel",
+      "check": {
+        "checking": "Checking availability…",
+        "available": "Available ✓",
+        "taken": "This username is taken.",
+        "current": "This is your current name.",
+        "error": "Couldn't check availability. Try again.",
+        "invalid": {
+          "tooShort": "Use at least {{min}} characters.",
+          "tooLong": "Use {{max}} characters or fewer.",
+          "invalidCharacters": "Use only letters, numbers or underscores.",
+          "reserved": "This username is reserved. Choose another name."
+        }
+      },
+      "errors": {
+        "conflict": "This username was just taken. Choose another name.",
+        "unlinked": "Link Apple or Google before saving a username.",
+        "invalid": "Check the username requirements and try again.",
+        "network": "Couldn't connect. Check your internet connection and try again.",
+        "save": "Couldn't save your username. Try again.",
+        "limit": "You can't change your username right now. Check when your next change is available."
+      },
+      "limit": {
+        "remaining_one": "You can change your username {{count}} more time. After a change, you'll wait {{days}} days before the next one.",
+        "remaining_other": "You can change your username {{count}} more times. After a change, you'll wait {{days}} days before the next one.",
+        "coolingDown_one": "Next change available on {{date}}. {{count}} change left.",
+        "coolingDown_other": "Next change available on {{date}}. {{count}} changes left.",
+        "reached": "You've used all {{max}} username changes.",
+        "warning": "Your username can be changed {{max}} times in total, with {{days}} days between changes."
+      }
+    },
+    "stats": {
+      "current": "Current",
+      "longest": "Longest",
+      "badges": "Badges",
+      "days": "{{count}}d",
+      "badgesValue": "{{earned}}/{{total}}",
+      "daysA11y_one": "{{label}}: {{count}} day",
+      "daysA11y_other": "{{label}}: {{count}} days",
+      "badgesA11y": "{{earned}} of {{total}} badges earned"
+    },
+    "milestones": {
+      "title": "Milestones",
+      "count": "{{earned}} of {{total}}",
+      "next": "Next milestone",
+      "daysToGo_one": "{{count}} day to go",
+      "daysToGo_other": "{{count}} days to go",
+      "percent": "{{percent}}%",
+      "progressA11y": "{{percent}} percent of the way to {{name}}",
+      "allDone": "Every milestone reached",
+      "allDoneBody": "Keep checking in. Your streak keeps growing.",
+      "showEarned": "Show earned badges ({{count}})",
+      "hideEarned": "Hide earned badges",
+      "noneYet": "Your first badge unlocks at 7 days.",
+      "tierDays_one": "{{count}} day",
+      "tierDays_other": "{{count}} days",
+      "earnedA11y": "{{name}}, {{days}}, earned",
+      "names": {
+        "spark": "Spark of Will",
+        "balance": "Dopamine Balance",
+        "severed": "Habit Severed",
+        "vanguard": "Iron Vanguard",
+        "rebirth": "Neuro-Rebirth"
+      }
+    },
+    "help": {
+      "title": "Need help now?",
+      "breathe": "Breathe",
+      "breatheHint": "Opens a 60-second guided breathing exercise",
+      "crisis": "Crisis line",
+      "crisisHint": "Calls the crisis line at {{phone}}",
+      "crisisPhone": "988",
+      "buddy": "Buddy",
+      "buddyHint": "Opens your accountability groups"
+    },
+    "slip": {
+      "title": "Had a slip?",
+      "body": "Log it and start again. Badges you earned stay earned.",
+      "cta": "Log a slip",
+      "confirmTitle": "Log a slip?",
+      "confirmBody": "Your current streak goes back to 0. Your best streak and badges stay. You can add a reflection in the calendar.",
+      "confirm": "Log slip",
+      "cancel": "Not now"
+    },
+    "avatar": {
+      "edit": "Edit avatar",
+      "editHint": "Choose an icon, a color or a photo",
+      "title": "Your avatar",
+      "preview": "Avatar preview",
+      "choosePhoto": "Choose photo",
+      "removePhoto": "Remove photo",
+      "photoNote": "Photos stay on this device and are never uploaded. An icon keeps you fully anonymous.",
+      "iconTitle": "Icon",
+      "colorTitle": "Color",
+      "save": "Save",
+      "cancel": "Cancel",
+      "saveError": "Could not save your avatar. Try again.",
+      "pickError": "Could not open your photos. Check photo access in Settings.",
+      "icons": {
+        "shield": "Shield",
+        "flame": "Flame",
+        "mountain": "Mountain",
+        "moon": "Moon",
+        "zap": "Lightning",
+        "tree": "Tree",
+        "compass": "Compass",
+        "anchor": "Anchor",
+        "bird": "Bird",
+        "target": "Target"
+      },
+      "tones": {
+        "streak": "Green",
+        "primary": "Indigo",
+        "milestone": "Amber",
+        "reset": "Rose",
+        "neutral": "Gray"
+      },
+      "openProfile": "Open your profile"
+    }
+  },
+  "leaderboard": {
+    "subtitle": "Global Vanguard",
+    "title": "Top Streaks",
+    "youBadge": "You",
+    "daysShort": "{{count}}d",
+    "bestShort": "Best {{count}}d",
+    "yourRank": "Your Position",
+    "unranked": "Check in on Home to appear on the leaderboard.",
+    "empty": "No ranked streaks yet. Check in on Home to get started!",
+    "loading": "Loading rankings...",
+    "retry": "Try Again"
+  },
+  "groups": {
+    "subtitle": "Accountability Circles",
+    "title": "Your Groups",
+    "createCta": "+ New Group",
+    "memberCount_one": "{{count}} Member",
+    "memberCount_other": "{{count}} Members",
+    "e2eBadge": "E2E",
+    "empty": "No accountability groups yet. Create one to start an encrypted circle.",
+    "createTitle": "Create Private Group",
+    "namePlaceholder": "Group name (e.g. Iron Vanguard)",
+    "createConfirm": "Create Group",
+    "loading": "Loading groups...",
+    "retry": "Try Again",
+    "joinCta": "Join with Code",
+    "joinTitle": "Join a Group",
+    "joinPlaceholder": "Invite code (e.g. ABCD-EFGH)",
+    "joinConfirm": "Join Group",
+    "joinError": "That invite code is invalid or has expired."
+  },
+  "chat": {
+    "encryptedBadge": "End-to-End Encrypted",
+    "placeholder": "Encrypted message...",
+    "empty": "Messages are encrypted on your device before leaving it.",
+    "decryptFallback": "[Encrypted on another device]",
+    "loading": "Decrypting messages...",
+    "keyAwaiting": "Waiting for a member to share the encryption key with this device. Messages unlock automatically.",
+    "invite": {
+      "cta": "Invite",
+      "title": "Invite to Group",
+      "generating": "Generating invite...",
+      "body": "Share this code privately. It expires {{date}}.",
+      "share": "Share Code",
+      "shareMessage": "Join my accountability group on Not Fap Time with invite code {{code}}",
+      "close": "Done",
+      "error": "Could not create an invite. Try again."
+    }
+  },
+  "onboarding": {
+    "skip": "Skip",
+    "next": "Continue",
+    "getStarted": "Set up protection",
+    "slide1Title": "Build unbroken momentum",
+    "slide1Desc": "Check in each day, watch your streak grow, and get through urges with tools built for the hard moments.",
+    "slide2Title": "Stronger together, still anonymous",
+    "slide2Desc": "Join small circles and climb the leaderboard under a pseudonym. No real names, no emails shown.",
+    "slide3Title": "Private by design",
+    "slide3Desc": "Group chats are end-to-end encrypted with keys that never leave your phone, and the app locks itself when you step away.",
+    "back": "Back",
+    "pageA11y": "Page {{current}} of {{total}}",
+    "slide1Eyebrow": "Daily momentum",
+    "slide2Eyebrow": "Accountability",
+    "slide3Eyebrow": "Privacy first"
+  },
+  "pinLock": {
+    "title": "Welcome back",
+    "subtitle": "Enter your PIN to continue",
+    "wrongPin": "Wrong PIN. Try again.",
+    "delete": "Delete digit",
+    "biometricReason": "Unlock Not Fap Time",
+    "useBiometrics": "Unlock with Face ID / fingerprint",
+    "subtitleBiometric": "Use Face ID / fingerprint or enter your PIN",
+    "dotsA11y": "{{count}} of {{total}} digits entered"
+  },
+  "changePin": {
+    "current": {
+      "title": "Enter current PIN",
+      "subtitle": "Confirm it's you before changing your PIN"
+    },
+    "new": {
+      "title": "Choose a new PIN",
+      "subtitle": "Pick 4 digits that are easy for you to remember"
+    },
+    "confirm": {
+      "title": "Confirm new PIN",
+      "subtitle": "Enter your new PIN again"
+    },
+    "done": {
+      "title": "PIN updated",
+      "subtitle": "Use your new PIN next time you unlock the app"
+    },
+    "doneButton": "Done",
+    "errors": {
+      "wrongPin": "Wrong PIN. Try again.",
+      "samePin": "Choose a PIN different from your current one.",
+      "mismatch": "PINs didn't match. Choose your new PIN again.",
+      "saveFailed": "Couldn't save your new PIN. Try again."
+    }
+  },
+  "privacyShield": {
+    "protected": "Protected",
+    "hint": "Content hidden while the app is in the background."
+  },
+  "settings": {
+    "title": "Settings",
+    "back": "Back",
+    "language": {
+      "title": "Language",
+      "systemDefault": "System default",
+      "nativeName": "English",
+      "saveError": "Could not save your language preference. Try again."
+    },
+    "appearance": {
+      "title": "Appearance",
+      "footer": "Stealth is monochrome and low-key, for use in public.",
+      "kineticDarkDesc": "Default dark look",
+      "kineticLightDesc": "Bright look for daytime",
+      "stealthDesc": "Monochrome, draws less attention"
+    },
+    "security": {
+      "title": "Privacy & security",
+      "appLock": "App lock",
+      "appLockDesc": "Ask for your PIN on open and when you return",
+      "changePin": "Change PIN",
+      "changePinDesc": "Pick your own 4-digit unlock code",
+      "biometric": "Face ID / fingerprint",
+      "biometricDesc": "Unlock without typing your PIN",
+      "biometricNeedsLock": "Turn on app lock first",
+      "hideSwitcher": "Hide in app switcher",
+      "hideSwitcherDesc": "Cover the screen when you leave the app"
+    },
+    "feedback": {
+      "title": "Feedback",
+      "haptics": "Haptic feedback",
+      "hapticsDesc": "Vibrate on check-ins, PIN entry and the breathing guide",
+      "sound": "Sound effects",
+      "soundDesc": "Short sounds on check-ins and slips. Silent mode mutes them."
+    },
+    "data": {
+      "title": "Your data",
+      "export": "Export encrypted backup",
+      "exportDesc": "PDF, encrypted on this device",
+      "soon": "Soon",
+      "footer": "Your logs are encrypted on this device before they sync."
+    },
+    "support": {
+      "title": "Support",
+      "crisis": "Crisis line",
+      "crisisDesc": "Free and confidential, 24/7"
+    },
+    "saveError": "Could not save that setting. Try again."
+  },
+  "securityIntro": {
+    "title": "Your space is locked",
+    "subtitle": "Not Fap Time asks for a PIN every time you open it, so your progress stays yours.",
+    "pinLabel": "YOUR PIN",
+    "pinWarning": "Memorize it now. We won't show it again.",
+    "pinA11y": "Your PIN is {{digits}}",
+    "howTitle": "How you're protected",
+    "lockTitle": "Locks automatically",
+    "lockDesc": "On launch and whenever you leave the app.",
+    "shieldTitle": "Hidden in the app switcher",
+    "shieldDesc": "A privacy screen covers your content.",
+    "biometricTitle": "Unlock with Face ID / fingerprint",
+    "biometricDesc": "Faster than typing your PIN.",
+    "settingsTitle": "You're in control",
+    "settingsDesc": "Change these anytime in Settings.",
+    "footer": "Your PIN is stored only on this device.",
+    "cta": "I've memorized my PIN"
+  },
+  "reminders": {
+    "notification": {
+      "title": "Daily check-in",
+      "body": "Take a minute to log today.",
+      "channel": "Daily reminders",
+      "testTitle": "Test notification",
+      "testBody": "This is how your daily reminder will look.",
+      "channelSilent": "Daily reminders (silent)"
+    },
+    "settings": {
+      "title": "Reminders",
+      "daily": "Daily check-in reminder",
+      "dailyDesc": "Only if you haven't checked in yet that day",
+      "time": "Reminder time",
+      "timeA11y": "Reminder time, {{time}}",
+      "timeHint": "Opens a list of times to choose from",
+      "permissionOff": "Notifications are off",
+      "permissionOffDesc": "Allow notifications in system settings to get reminders",
+      "sound": "Reminder sound",
+      "soundDesc": "Play a soft chime. Off delivers it silently.",
+      "test": "Send test notification",
+      "testDesc": "Arrives in a few seconds",
+      "testSent": "Sent. Look for it in a few seconds.",
+      "testSoundDisabled": "Notification sound is off in system settings.",
+      "openSoundSettings": "Open system settings",
+      "testDenied": "Couldn't send: notifications are off",
+      "testError": "Couldn't send the test. Try again.",
+      "footer": "Scheduled on this device only. The notification text stays neutral."
+    },
+    "picker": {
+      "title": "Reminder time",
+      "subtitle": "Pick when you'd like the nudge.",
+      "cancel": "Cancel"
+    }
+  },
+  "auth": {
+    "signIn": {
+      "subtitle": "Discipline without shame. Sign in to join the brotherhood.",
+      "privacyTitle": "Your privacy",
+      "anonymousTitle": "Anonymous to other members",
+      "anonymousDesc": "You appear under a pseudonym. Your name and email are never shown on leaderboards or in groups.",
+      "encryptedTitle": "End-to-end encrypted chat",
+      "encryptedDesc": "Group messages are encrypted on your phone before they leave it.",
+      "lockTitle": "App lock and privacy shield",
+      "lockDesc": "A PIN or biometrics keep the app private on your device.",
+      "continue": {
+        "apple": "Continue with Apple",
+        "google": "Continue with Google"
+      },
+      "busy": {
+        "apple": "Signing in with Apple…",
+        "google": "Signing in with Google…"
+      },
+      "footer": "Apple or Google only verifies that you're a real person. We never post, and we never share your email.",
+      "errors": {
+        "network": "Couldn't connect. Check your internet connection and try again.",
+        "generic": "Couldn't sign you in. Try again.",
+        "unavailable": "No sign-in method is available on this device."
+      }
+    }
+  }
+}
