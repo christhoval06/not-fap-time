@@ -1,77 +1,99 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { container } from '@core/di/container';
-import { LeaderboardEntry } from '@features/leaderboard/domain/entities/LeaderboardEntry';
+import {
+  LeaderboardEntry,
+  LeaderboardMetric,
+} from '../../domain/entities/LeaderboardEntry';
 
-interface UseLeaderboardState {
+type Rankings = {
+  metric: LeaderboardMetric;
   entries: LeaderboardEntry[];
-  loading: boolean;
   error: string | null;
-  refresh: () => Promise<void>;
-  silentRefresh: () => Promise<void>;
-}
+};
 
-export function useLeaderboard(): UseLeaderboardState {
-  const [entries, setEntries] = useState<LeaderboardEntry[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const initialLoadComplete = useRef(false);
+export function useLeaderboard(sortBy: LeaderboardMetric | null = 'streak') {
+  const [rankings, setRankings] = useState<Rankings>();
+  const [refreshingMetric, setRefreshingMetric] =
+    useState<LeaderboardMetric | null>(null);
+  const initialSync = useRef<ReturnType<
+    typeof container.leaderboard.syncMyEntry.execute
+  > | null>(null);
+  const requests = useRef({
+    id: 0,
+    loadedMetric: null as LeaderboardMetric | null,
+  });
 
-  useEffect(() => {
-    let cancelled = false;
-
-    const loadInitial = async () => {
-      // Publish our own entry first so existing streaks appear (and stale ones are
-      // corrected) without waiting for the next check-in. Failure is non-fatal.
-      await container.leaderboard.syncMyEntry.execute();
-      const result = await container.leaderboard.getTopEntries.execute();
-      if (cancelled) {
+  const load = useCallback(
+    async (silent = false) => {
+      if (!sortBy) {
         return;
       }
-      initialLoadComplete.current = true;
-      if (result.ok) {
-        setEntries(result.data);
-        setError(null);
-      } else {
-        setError(result.error.message);
+      const tracker = requests.current;
+      const id = ++tracker.id;
+      const wasPublished = initialSync.current !== null;
+      // Publish once on entry and again for points, which are awarded asynchronously.
+      initialSync.current ??= container.leaderboard.syncMyEntry.execute();
+      await initialSync.current;
+      if (id !== tracker.id) {
+        return;
       }
-      setLoading(false);
-    };
+      if (sortBy === 'points' && wasPublished) {
+        await container.leaderboard.syncMyEntry.execute();
+      }
+      if (id !== tracker.id) {
+        return;
+      }
+      return container.leaderboard.getTopEntries
+        .execute(undefined, sortBy)
+        .then(result => {
+          if (id !== tracker.id) {
+            return;
+          }
+          tracker.loadedMetric = sortBy;
+          if (result.ok) {
+            setRankings({ metric: sortBy, entries: result.data, error: null });
+          } else if (!silent) {
+            setRankings({
+              metric: sortBy,
+              entries: [],
+              error: result.error.message,
+            });
+          }
+          setRefreshingMetric(null);
+        });
+    },
+    [sortBy],
+  );
 
-    void loadInitial();
-
+  useEffect(() => {
+    const tracker = requests.current;
+    void load();
     return () => {
-      cancelled = true;
+      tracker.id++;
+      tracker.loadedMetric = null;
     };
-  }, []);
+  }, [load]);
 
   const refresh = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    const result = await container.leaderboard.getTopEntries.execute();
-    if (result.ok) {
-      setEntries(result.data);
-    } else {
-      setError(result.error.message);
-    }
-    setLoading(false);
-  }, []);
+    setRefreshingMetric(sortBy);
+    await load();
+  }, [load, sortBy]);
 
   const silentRefresh = useCallback(async () => {
-    // The initial load queries the rankings after publishing our own entry.
-    if (!initialLoadComplete.current) {
-      return;
+    // The sort-change effect already loads the rankings on entry.
+    if (sortBy && requests.current.loadedMetric === sortBy) {
+      await load(true);
     }
-    const result = await container.leaderboard.getTopEntries.execute();
-    if (result.ok) {
-      setEntries(result.data);
-      setError(null);
-    }
-  }, []);
+  }, [load, sortBy]);
 
+  const current = rankings?.metric === sortBy ? rankings : undefined;
+  const entries = current?.entries ?? [];
   return {
     entries,
-    loading,
-    error,
+    currentUserEntry: entries.find(entry => entry.isCurrentUser),
+    loading: !current,
+    error: current?.error ?? null,
+    refreshing: sortBy !== null && refreshingMetric === sortBy,
     refresh,
     silentRefresh,
   };

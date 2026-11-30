@@ -8,7 +8,9 @@
     "shell": "npm run build && firebase functions:shell",
     "start": "npm run shell",
     "deploy": "firebase deploy --only functions",
-    "logs": "firebase functions:log"
+    "logs": "firebase functions:log",
+    "test": "npm run build && firebase emulators:exec --only firestore --project demo-notfap \"\\\"$npm_node_execpath\\\" --test __tests__/*.test.mjs\"",
+    "test:unit": "npm run build && node --test __tests__/*.test.mjs"
   },
   "engines": {
     "node": "24"

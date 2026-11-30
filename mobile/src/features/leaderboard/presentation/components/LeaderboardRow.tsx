@@ -1,69 +1,47 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { Trophy } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '@core/theme';
 import { PresetAvatarView, StatusBadge, SurfaceCard } from '@core/ui';
-import { LeaderboardEntry } from '@features/leaderboard/domain/entities/LeaderboardEntry';
+import {
+  LeaderboardEntry,
+  LeaderboardMetric,
+} from '@features/leaderboard/domain/entities/LeaderboardEntry';
+
+import { LeaderboardRank } from './LeaderboardRank';
 
 interface LeaderboardRowProps {
   entry: LeaderboardEntry;
+  metric: LeaderboardMetric;
 }
 
 export function LeaderboardRow({
   entry,
+  metric,
 }: LeaderboardRowProps): React.JSX.Element {
   const { theme } = useTheme();
   const { t } = useTranslation();
-
-  const isTopThree = entry.rank <= 3;
 
   return (
     <SurfaceCard
       elevated={entry.isCurrentUser}
       style={[
         styles.row,
+        { paddingVertical: theme.spacing.sm, gap: theme.spacing.md },
         entry.isCurrentUser ? { borderColor: theme.colors.primary } : undefined,
       ]}
     >
-      <View
-        style={[
-          styles.rankBox,
-          {
-            backgroundColor: isTopThree
-              ? `${theme.colors.milestone}20`
-              : theme.colors.surfaceElevated,
-            borderRadius: theme.radii.sm,
-          },
-        ]}
-      >
-        {entry.rank === 1 ? (
-          <Trophy color={theme.colors.milestone} size={16} />
-        ) : (
-          <Text
-            style={[
-              theme.typography.bodyStrong,
-              styles.tabular,
-              {
-                color: isTopThree
-                  ? theme.colors.milestone
-                  : theme.colors.textSecondary,
-              },
-            ]}
-          >
-            #{entry.rank}
-          </Text>
-        )}
-      </View>
+      <LeaderboardRank rank={entry.rank} />
 
       <PresetAvatarView avatar={entry.avatar} size={theme.spacing.xl} />
 
-      <View style={styles.info}>
-        <View style={styles.nameRow}>
+      <View style={[styles.info, { gap: theme.spacing.xs }]}>
+        <View style={[styles.nameRow, { gap: theme.spacing.sm }]}>
           <Text
             numberOfLines={1}
             style={[
               theme.typography.bodyStrong,
+              styles.handle,
               { color: theme.colors.textPrimary },
             ]}
           >
@@ -73,25 +51,34 @@ export function LeaderboardRow({
             <StatusBadge label={t('leaderboard.youBadge')} tone="primary" />
           ) : null}
         </View>
-        <Text
-          style={[
-            theme.typography.micro,
-            styles.tabular,
-            { color: theme.colors.textMuted },
-          ]}
-        >
-          {t('leaderboard.bestShort', { count: entry.bestDays })}
-        </Text>
+        {metric === 'streak' ? (
+          <Text
+            style={[
+              theme.typography.micro,
+              styles.tabular,
+              { color: theme.colors.textMuted },
+            ]}
+          >
+            {t('leaderboard.bestShort', { count: entry.bestDays })}
+          </Text>
+        ) : null}
       </View>
 
       <Text
         style={[
           theme.typography.h2,
           styles.tabular,
-          { color: theme.colors.streak },
+          {
+            color:
+              metric === 'points'
+                ? theme.colors.milestone
+                : theme.colors.streak,
+          },
         ]}
       >
-        {t('leaderboard.daysShort', { count: entry.currentDays })}
+        {metric === 'points'
+          ? t('leaderboard.pointsShort', { count: entry.points })
+          : t('leaderboard.daysShort', { count: entry.currentDays })}
       </Text>
     </SurfaceCard>
   );
@@ -101,16 +88,9 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 12,
-    gap: 12,
   },
-  rankBox: {
-    width: 38,
-    height: 38,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  info: { flex: 1, gap: 2 },
-  nameRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  info: { flex: 1 },
+  handle: { flexShrink: 1 },
+  nameRow: { flexDirection: 'row', alignItems: 'center' },
   tabular: { fontVariant: ['tabular-nums'] },
 });

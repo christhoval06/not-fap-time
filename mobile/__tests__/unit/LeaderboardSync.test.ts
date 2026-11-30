@@ -1,11 +1,18 @@
 import { AppError, err, ok, Result } from '@core/errors/AppError';
 import { LeaderboardEntryModel } from '@features/leaderboard/data/models/LeaderboardEntryModel';
-import { LeaderboardEntry } from '@features/leaderboard/domain/entities/LeaderboardEntry';
+import {
+  LeaderboardEntry,
+  LeaderboardMetric,
+} from '@features/leaderboard/domain/entities/LeaderboardEntry';
 import { LeaderboardStats } from '@features/leaderboard/domain/entities/LeaderboardStats';
 import { LeaderboardRepository } from '@features/leaderboard/domain/repository/LeaderboardRepository';
 import { StreakStatsProvider } from '@features/leaderboard/domain/repository/StreakStatsProvider';
+import { GetLeaderboardUseCase } from '@features/leaderboard/domain/usecases/GetLeaderboardUseCase';
 import { SyncMyLeaderboardEntryUseCase } from '@features/leaderboard/domain/usecases/SyncMyLeaderboardEntryUseCase';
-import { dateKeyToEpochDay, StreakModel } from '@features/streak/data/models/StreakModel';
+import {
+  dateKeyToEpochDay,
+  StreakModel,
+} from '@features/streak/data/models/StreakModel';
 
 class FakeStatsProvider implements StreakStatsProvider {
   constructor(private readonly result: Result<LeaderboardStats>) {}
@@ -16,7 +23,10 @@ class FakeStatsProvider implements StreakStatsProvider {
 
 class InMemoryLeaderboardRepository implements LeaderboardRepository {
   public published: LeaderboardStats[] = [];
-  async getTopEntries(): Promise<Result<LeaderboardEntry[]>> {
+  async getTopEntries(
+    _limitCount?: number,
+    _sortBy?: LeaderboardMetric,
+  ): Promise<Result<LeaderboardEntry[]>> {
     return ok([]);
   }
   public handles: Array<string | null> = [];
@@ -80,14 +90,56 @@ describe('SyncMyLeaderboardEntryUseCase', () => {
   });
 });
 
+describe('GetLeaderboardUseCase', () => {
+  it('defaults to streaks and forwards an explicit points sort', async () => {
+    const repository = new InMemoryLeaderboardRepository();
+    const read = jest.spyOn(repository, 'getTopEntries');
+    const useCase = new GetLeaderboardUseCase(repository);
+
+    await useCase.execute();
+    await useCase.execute(25, 'points');
+
+    expect(read.mock.calls).toEqual([
+      [50, 'streak'],
+      [25, 'points'],
+    ]);
+  });
+});
+
+describe('LeaderboardEntryModel', () => {
+  it.each([
+    [{}, 0],
+    [{ points: '7' }, 0],
+    [{ points: 7 }, 7],
+  ])('parses points from %j as %s', (raw, points) => {
+    expect(LeaderboardEntryModel.fromRaw('uid', raw, 1, 'uid').points).toBe(
+      points,
+    );
+  });
+});
+
 describe('LeaderboardEntryModel.toDto', () => {
   it('writes only public fields with the pseudonymous handle', () => {
     expect(
-      LeaderboardEntryModel.toDto('abcd1234', { currentDays: 3, bestDays: 9 }, null),
-    ).toEqual({ handle: 'Vanguard-ABCD', currentDays: 3, bestDays: 9 });
+      LeaderboardEntryModel.toDto(
+        'abcd1234',
+        { currentDays: 3, bestDays: 9 },
+        null,
+        12,
+      ),
+    ).toEqual({
+      handle: 'Vanguard-ABCD',
+      currentDays: 3,
+      bestDays: 9,
+      points: 12,
+    });
     expect(
-      LeaderboardEntryModel.toDto('abcd1234', { currentDays: 3, bestDays: 9 }, 'Calm_Falcon')
-        .handle,
+      LeaderboardEntryModel.toDto(
+        'abcd1234',
+        { currentDays: 3, bestDays: 9 },
+        'Calm_Falcon',
+        0,
+      ).handle,
     ).toBe('Calm_Falcon');
   });
 });
@@ -107,7 +159,8 @@ describe('StreakModel day number', () => {
   it('includes lastCheckInDay in the DTO, null after a reset', () => {
     const base = { currentDays: 0, bestDays: 4, updatedAt: new Date(0) };
     expect(
-      StreakModel.toDto({ ...base, lastCheckInDate: '2026-11-28' }).lastCheckInDay,
+      StreakModel.toDto({ ...base, lastCheckInDate: '2026-11-28' })
+        .lastCheckInDay,
     ).toBe(20785);
     expect(
       StreakModel.toDto({ ...base, lastCheckInDate: null }).lastCheckInDay,

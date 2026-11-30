@@ -124,6 +124,27 @@ service cloud.firestore {
         : 'Vanguard-' + uid[0:4].upper();
     }
 
+    // ---------------------------------------------------------------------
+    // Challenges and points (written by the onStreakWrittenAdvanceChallenges
+    // Cloud Function; clients can only join, leave and read)
+    //
+    //   challenges/{id}                          admin-written catalog
+    //   users/{uid}/challengeProgress/{id}       { joinedAt } by the client,
+    //                                            progress/status by the server
+    //   users/{uid}/pointsLedger/{id}            one payout per challenge
+    //   users/{uid}/points/summary               { total, updatedAt }
+    //   users/{uid}/dailyPoints/{day}            habit points per day (cap)
+    // ---------------------------------------------------------------------
+    function challengePath(challengeId) {
+      return /databases/$(database)/documents/challenges/$(challengeId);
+    }
+
+    // The points a user must show on the leaderboard after this write.
+    function pointsTotalAfter(uid) {
+      let summary = /databases/$(database)/documents/users/$(uid)/points/summary;
+      return existsAfter(summary) ? getAfter(summary).data.total : 0;
+    }
+
     match /handles/{handleKey} {
       // Single-doc reads power the "is this name available?" check. Listing is
       // denied so the registry cannot be scraped.
@@ -216,6 +237,42 @@ service cloud.firestore {
         allow read, write: if isOwner(userId);
       }
 
+      // Joining writes only a server timestamp. The challenge must be active and
+      // open (±1 day for time zones), and already paid out challenges cannot be
+      // joined again. Progress is server-written, so clients never update it.
+      match /challengeProgress/{challengeId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && request.resource.data.keys().hasOnly(['joinedAt'])
+          && request.resource.data.joinedAt == request.time
+          && exists(challengePath(challengeId))
+          && get(challengePath(challengeId)).data.active == true
+          && utcDay() >= get(challengePath(challengeId)).data.startDay - 1
+          && utcDay() <= get(challengePath(challengeId)).data.endDay + 1
+          && !exists(/databases/$(database)/documents/users/$(userId)/pointsLedger/$(challengeId));
+        allow update: if false;
+        // Leaving restarts progress; a completed challenge stays on record.
+        allow delete: if isOwner(userId)
+          && resource.data.get('status', 'active') != 'completed';
+      }
+
+      match /pointsLedger/{challengeId} {
+        allow read: if isOwner(userId);
+        allow write: if false;
+      }
+
+      match /points/{docId} {
+        allow read: if isOwner(userId);
+        allow write: if false;
+      }
+
+      // Habit points earned per day (cap) and which daily challenges were
+      // claimed; written by the logDailyChallengeDone callable.
+      match /dailyPoints/{day} {
+        allow read: if isOwner(userId);
+        allow write: if false;
+      }
+
       // E2E public-key directory. Public keys are not secret; any signed-in user may
       // read them so group members can wrap group keys for each other's devices.
       // Doc id = keyId = hex(SHA-256(SPKI))[0..32]; native code re-verifies the hash
@@ -239,7 +296,8 @@ service cloud.firestore {
 
     // Public, pseudonymous leaderboard. Each user writes only their own entry, and
     // its numbers must equal their (rule-validated) private streak after the write,
-    // so scores cannot be spoofed. Only public fields are allowed: no PII.
+    // so scores cannot be spoofed. Points must equal the server-written points
+    // summary (0 before any are earned). Only public fields are allowed: no PII.
     match /leaderboard/{entryId} {
       function streakAfterWrite() {
         return getAfter(
@@ -255,8 +313,9 @@ service cloud.firestore {
       allow read: if isSignedIn();
       allow create, update: if isOwner(entryId)
         && request.resource.data.keys().hasOnly(
-          ['handle', 'currentDays', 'bestDays', 'updatedAt', 'avatar'])
+          ['handle', 'currentDays', 'bestDays', 'points', 'updatedAt', 'avatar'])
         && (!('avatar' in request.resource.data) || hasSavedAvatar())
+        && request.resource.data.get('points', 0) == pointsTotalAfter(entryId)
         && request.resource.data.handle == publicHandleAfter(entryId)
         && request.resource.data.currentDays == streakAfterWrite().currentDays
         && request.resource.data.bestDays == streakAfterWrite().bestDays
@@ -267,6 +326,12 @@ service cloud.firestore {
         && hasSavedAvatar();
       // Leaving the leaderboard.
       allow delete: if isOwner(entryId);
+    }
+
+    // Challenge catalog, managed with the Admin SDK (server/scripts).
+    match /challenges/{challengeId} {
+      allow read: if isSignedIn();
+      allow write: if false;
     }
 
     match /groups/{groupId} {

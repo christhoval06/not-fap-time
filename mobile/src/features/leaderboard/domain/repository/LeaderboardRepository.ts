@@ -1,9 +1,15 @@
 import { Result } from '@core/errors/AppError';
-import { LeaderboardEntry } from '../entities/LeaderboardEntry';
+import {
+  LeaderboardEntry,
+  LeaderboardMetric,
+} from '../entities/LeaderboardEntry';
 import { LeaderboardStats } from '../entities/LeaderboardStats';
 
 export interface LeaderboardRepository {
-  getTopEntries(limitCount?: number): Promise<Result<LeaderboardEntry[]>>;
+  getTopEntries(
+    limitCount?: number,
+    sortBy?: LeaderboardMetric,
+  ): Promise<Result<LeaderboardEntry[]>>;
   /**
    * Writes the signed-in user's own entry. The backend rejects stats that do not
    * match the user's stored streak, and a handle other than their claimed

@@ -36,3 +36,5 @@ setGlobalOptions({maxInstances: 10});
 initializeApp();
 
 export {acceptGroupInvite, createGroupInvite} from "./callable/groupInvites";
+export {onStreakWrittenAdvanceChallenges} from "./triggers/challengeProgress";
+export {logDailyChallengeDone} from "./callable/challenges";

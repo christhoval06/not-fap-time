@@ -24,6 +24,18 @@ import { CheckInTodayUseCase } from '@features/streak/domain/usecases/CheckInTod
 import { GetStreakUseCase } from '@features/streak/domain/usecases/GetStreakUseCase';
 import { ResetStreakUseCase } from '@features/streak/domain/usecases/ResetStreakUseCase';
 import { SaveReflectionUseCase } from '@features/calendar/domain/usecases/SaveReflectionUseCase';
+import { FirebaseChallengesRepository } from '@features/challenges/data/repository/FirebaseChallengesRepository';
+import { FirebaseDailyHabitDataSource } from '@features/challenges/data/datasources/FirebaseDailyHabitDataSource';
+import { FirebaseDailyHabitRepository } from '@features/challenges/data/repository/FirebaseDailyHabitRepository';
+import { FirestoreChallengesDataSource } from '@features/challenges/data/datasources/FirestoreChallengesDataSource';
+import { GetChallengesUseCase } from '@features/challenges/domain/usecases/GetChallengesUseCase';
+import { GetMyPointsUseCase } from '@features/challenges/domain/usecases/GetMyPointsUseCase';
+import { GetTodayHabitPointsUseCase } from '@features/challenges/domain/usecases/GetTodayHabitPointsUseCase';
+import { JoinChallengeUseCase } from '@features/challenges/domain/usecases/JoinChallengeUseCase';
+import { LeaveChallengeUseCase } from '@features/challenges/domain/usecases/LeaveChallengeUseCase';
+import { LogDailyHabitUseCase } from '@features/challenges/domain/usecases/LogDailyHabitUseCase';
+import { dateKeyToEpochDay } from '@features/streak/data/models/StreakModel';
+import { getTodayDateKey } from '@features/streak/domain/entities/Streak';
 import { FirebaseLeaderboardRepository } from '@features/leaderboard/data/repository/FirebaseLeaderboardRepository';
 import { GetLeaderboardUseCase } from '@features/leaderboard/domain/usecases/GetLeaderboardUseCase';
 import { StreakRepositoryStatsProvider } from '@features/leaderboard/data/repository/StreakRepositoryStatsProvider';
@@ -78,6 +90,16 @@ const appPinRepository = new SecureAppPinRepository(
 const streakRepository = new FirebaseStreakRepository(authRepository);
 const calendarRepository = new FirebaseCalendarRepository(authRepository);
 const leaderboardRepository = new FirebaseLeaderboardRepository(authRepository);
+const challengesRepository = new FirebaseChallengesRepository(
+  authRepository,
+  new FirestoreChallengesDataSource(),
+);
+const dailyHabitRepository = new FirebaseDailyHabitRepository(
+  authRepository,
+  new FirebaseDailyHabitDataSource(),
+);
+const todayLocalEpochDay = () => dateKeyToEpochDay(getTodayDateKey())!;
+const todayUtcEpochDay = () => Math.floor(Date.now() / 86_400_000);
 const avatarRepository = new FirebaseAvatarRepository(
   authRepository,
   new FirestoreAvatarDataSource(),
@@ -141,6 +163,24 @@ export const container = {
     getMonthLogs: new GetMonthLogsUseCase(calendarRepository),
     getTriggerInsights: new GetTriggerInsightsUseCase(),
     saveReflection: new SaveReflectionUseCase(calendarRepository),
+  },
+  challenges: {
+    getChallenges: new GetChallengesUseCase(
+      challengesRepository,
+      challengesRepository,
+      todayLocalEpochDay,
+    ),
+    join: new JoinChallengeUseCase(challengesRepository, todayUtcEpochDay),
+    leave: new LeaveChallengeUseCase(challengesRepository),
+    getMyPoints: new GetMyPointsUseCase(challengesRepository),
+    logDailyHabit: new LogDailyHabitUseCase(
+      dailyHabitRepository,
+      todayLocalEpochDay,
+    ),
+    getTodayHabitPoints: new GetTodayHabitPointsUseCase(
+      dailyHabitRepository,
+      todayLocalEpochDay,
+    ),
   },
   leaderboard: {
     getTopEntries: new GetLeaderboardUseCase(leaderboardRepository),
