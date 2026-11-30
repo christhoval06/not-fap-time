@@ -1,0 +1,359 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Only members who signed in with Apple or Google. Anonymous (guest) tokens
+    // carry no provider identity, so they are denied everywhere, as are signed-out
+    // requests. Linked guests from older app versions keep access.
+    function isSignedIn() {
+      return request.auth != null
+        && request.auth.token.firebase.identities.keys().hasAny(['google.com', 'apple.com']);
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function groupData(groupId) {
+      return get(/databases/$(database)/documents/groups/$(groupId)).data;
+    }
+
+    function isGroupMember(groupId) {
+      return isSignedIn() && request.auth.uid in groupData(groupId).memberIds;
+    }
+
+    // ---------------------------------------------------------------------
+    // Streak validation (no Cloud Function involved)
+    //
+    // The private streak doc is the source of truth for the leaderboard, so its
+    // transitions are validated here. Days are calendar days counted from the Unix
+    // epoch (lastCheckInDay), computed on-device from the user's LOCAL date. The
+    // server only accepts a day within ±1 of the current UTC day, which covers
+    // every time zone (UTC-12 .. UTC+14) while stopping clock tampering.
+    // ---------------------------------------------------------------------
+    function utcDay() {
+      return math.floor(request.time.toMillis() / 86400000);
+    }
+
+    function isPlausibleDay(day) {
+      return day is int && day >= utcDay() - 1 && day <= utcDay() + 1;
+    }
+
+    function hasValidStreakShape(s) {
+      return s.keys().hasOnly(
+          ['currentDays', 'bestDays', 'lastCheckInDate', 'lastCheckInDay', 'updatedAtMs'])
+        && s.keys().hasAll(['currentDays', 'bestDays', 'lastCheckInDay'])
+        && s.currentDays is int
+        && s.currentDays >= 0
+        && s.bestDays is int
+        && s.bestDays >= s.currentDays
+        && (s.lastCheckInDay == null || s.lastCheckInDay is int)
+        && (s.get('lastCheckInDate', null) == null
+          || (s.lastCheckInDate is string && s.lastCheckInDate.size() == 10))
+        && (s.get('updatedAtMs', 0) is int);
+    }
+
+    // +1 for a check-in on a later day than the last one. Gaps are allowed (the
+    // app counts check-in days), but never two increments on the same day.
+    function isCheckIn(prev, next) {
+      return next.currentDays == prev.currentDays + 1
+        && isPlausibleDay(next.lastCheckInDay)
+        && (prev.get('lastCheckInDay', null) == null
+          || next.lastCheckInDay > prev.lastCheckInDay)
+        && next.bestDays == (next.currentDays > prev.bestDays
+          ? next.currentDays
+          : prev.bestDays);
+    }
+
+    // A relapse: back to zero, best streak untouched.
+    function isReset(prev, next) {
+      return next.currentDays == 0
+        && next.lastCheckInDay == null
+        && next.bestDays == prev.bestDays;
+    }
+
+    function isValidStreakCreate(next) {
+      return hasValidStreakShape(next)
+        && ((next.currentDays == 0 && next.bestDays == 0 && next.lastCheckInDay == null)
+          || (next.currentDays == 1 && next.bestDays == 1 && isPlausibleDay(next.lastCheckInDay)));
+    }
+
+    // ---------------------------------------------------------------------
+    // Usernames (no Cloud Function involved)
+    //
+    // Every member gets a random starter username after sign-in (until then
+    // the leaderboard shows "Vanguard-XXXX", derived from their uid). They may
+    // change it 3 times, at least 14 days apart:
+    //   users/{uid}      { handle, handleKey, updatedAtMs, changeCount, changedAt }
+    //                    private, owner only
+    //   handles/{key}    { uid }                              public registry
+    // Both docs are written in one batch; each side checks the other with
+    // getAfter(), and handles/{key} can only be created once, which makes
+    // usernames unique. key = handle.lower(), so "Ana" and "ana" collide.
+    // ---------------------------------------------------------------------
+    function isValidHandle(handle) {
+      return handle is string
+        && handle.matches('^[A-Za-z0-9_]{3,20}$')
+        && !handle.lower().matches('^(vanguard|admin|support|moderator|official|notfap).*');
+    }
+
+    function userDocPath(uid) {
+      return /databases/$(database)/documents/users/$(uid);
+    }
+
+    function avatarDocPath(uid) {
+      return /databases/$(database)/documents/users/$(uid)/profile/avatar;
+    }
+
+    function isPresetAvatar(avatar) {
+      return avatar is map
+        && avatar.keys().hasOnly(['iconId', 'toneId'])
+        && avatar.iconId in [
+          'shield', 'flame', 'mountain', 'moon', 'zap',
+          'tree', 'compass', 'anchor', 'bird', 'target']
+        && avatar.toneId in ['streak', 'primary', 'milestone', 'reset', 'neutral'];
+    }
+
+    function handleDocPath(key) {
+      return /databases/$(database)/documents/handles/$(key);
+    }
+
+    // The name a user must show on the leaderboard after this write.
+    function publicHandleAfter(uid) {
+      return existsAfter(userDocPath(uid))
+        ? getAfter(userDocPath(uid)).data.handle
+        : 'Vanguard-' + uid[0:4].upper();
+    }
+
+    match /handles/{handleKey} {
+      // Single-doc reads power the "is this name available?" check. Listing is
+      // denied so the registry cannot be scraped.
+      allow get: if isSignedIn();
+      allow list: if false;
+      allow create: if isSignedIn()
+        && request.resource.data.keys().hasOnly(['uid'])
+        && request.resource.data.uid == request.auth.uid
+        && getAfter(userDocPath(request.auth.uid)).data.handleKey == handleKey;
+      // Released only by its owner, when switching to another name or leaving.
+      allow delete: if isSignedIn()
+        && resource.data.uid == request.auth.uid
+        && (!existsAfter(userDocPath(request.auth.uid))
+          || getAfter(userDocPath(request.auth.uid)).data.handleKey != handleKey);
+      allow update: if false;
+    }
+
+    match /users/{userId} {
+      // Shape shared by the random starter name and later changes.
+      function isValidProfileWrite() {
+        return isOwner(userId)
+          && request.resource.data.keys().hasOnly(
+            ['handle', 'handleKey', 'updatedAtMs', 'changeCount', 'changedAt'])
+          && isValidHandle(request.resource.data.handle)
+          && request.resource.data.handleKey == request.resource.data.handle.lower()
+          && request.resource.data.get('updatedAtMs', 0) is int
+          && request.resource.data.changeCount is int
+          // The name must be reserved for this user in the same batch...
+          && getAfter(handleDocPath(request.resource.data.handleKey)).data.uid == userId
+          // ...and a previous name must be released, so nobody hoards names.
+          && (resource == null
+            || resource.data.handleKey == request.resource.data.handleKey
+            || !existsAfter(handleDocPath(resource.data.handleKey)));
+      }
+
+      // Docs written before change limits existed count as 0 changes used.
+      function changesUsed() {
+        return resource.data.get('changeCount', 0);
+      }
+
+      // Keep in sync with HandleChangePolicy.ts: 3 changes after the starter
+      // name, at least 14 days apart.
+      function canChangeHandleNow() {
+        return changesUsed() < 3
+          && (resource.data.get('changedAt', null) == null
+            || request.time >= resource.data.changedAt + duration.value(14, 'd'));
+      }
+
+      allow read: if isOwner(userId);
+      // The random starter name: no change used yet.
+      allow create: if isValidProfileWrite()
+        && request.resource.data.changeCount == 0
+        && !('changedAt' in request.resource.data);
+      allow update: if isValidProfileWrite()
+        && (
+          // A name change: counted, stamped with server time, rate limited.
+          (request.resource.data.handle != resource.data.handle
+            && canChangeHandleNow()
+            && request.resource.data.changeCount == changesUsed() + 1
+            && request.resource.data.changedAt == request.time)
+          // Same name rewritten: the counters cannot move.
+          || (request.resource.data.handle == resource.data.handle
+            && request.resource.data.changeCount == changesUsed()
+            && request.resource.data.get('changedAt', null)
+              == resource.data.get('changedAt', null))
+        );
+      // Deleting would reset the change counter, so the profile is permanent.
+      allow delete: if false;
+
+      match /profile/avatar {
+        allow read: if isOwner(userId);
+        allow create, update: if isOwner(userId) && isPresetAvatar(request.resource.data);
+        allow delete: if isOwner(userId);
+      }
+
+      match /streaks/{streakId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && streakId == 'current'
+          && isValidStreakCreate(request.resource.data);
+        allow update: if isOwner(userId)
+          && streakId == 'current'
+          && hasValidStreakShape(request.resource.data)
+          && (isCheckIn(resource.data, request.resource.data)
+            || isReset(resource.data, request.resource.data));
+        allow delete: if isOwner(userId);
+      }
+
+      match /calendarLogs/{logId} {
+        allow read, write: if isOwner(userId);
+      }
+
+      // E2E public-key directory. Public keys are not secret; any signed-in user may
+      // read them so group members can wrap group keys for each other's devices.
+      // Doc id = keyId = hex(SHA-256(SPKI))[0..32]; native code re-verifies the hash
+      // before wrapping, so a mismatched id/key pair is rejected client-side.
+      match /devices/{keyId} {
+        allow read: if isSignedIn();
+        allow create, update: if isOwner(userId)
+          && keyId.matches('^[0-9a-f]{32}$')
+          && request.resource.data.keys().hasOnly(
+            ['keyId', 'publicKey', 'platform', 'hardwareBacked', 'createdAtMs'])
+          && request.resource.data.keyId == keyId
+          && request.resource.data.publicKey is string
+          && request.resource.data.publicKey.size() > 0
+          && request.resource.data.publicKey.size() <= 256
+          && request.resource.data.platform in ['ios', 'android']
+          && request.resource.data.hardwareBacked is bool
+          && request.resource.data.createdAtMs is int;
+        allow delete: if isOwner(userId);
+      }
+    }
+
+    // Public, pseudonymous leaderboard. Each user writes only their own entry, and
+    // its numbers must equal their (rule-validated) private streak after the write,
+    // so scores cannot be spoofed. Only public fields are allowed: no PII.
+    match /leaderboard/{entryId} {
+      function streakAfterWrite() {
+        return getAfter(
+          /databases/$(database)/documents/users/$(entryId)/streaks/current).data;
+      }
+
+      function hasSavedAvatar() {
+        return 'avatar' in request.resource.data
+          && isPresetAvatar(request.resource.data.avatar)
+          && request.resource.data.avatar == getAfter(avatarDocPath(entryId)).data;
+      }
+
+      allow read: if isSignedIn();
+      allow create, update: if isOwner(entryId)
+        && request.resource.data.keys().hasOnly(
+          ['handle', 'currentDays', 'bestDays', 'updatedAt', 'avatar'])
+        && (!('avatar' in request.resource.data) || hasSavedAvatar())
+        && request.resource.data.handle == publicHandleAfter(entryId)
+        && request.resource.data.currentDays == streakAfterWrite().currentDays
+        && request.resource.data.bestDays == streakAfterWrite().bestDays
+        && request.resource.data.updatedAt == request.time;
+      // Changing a profile preset does not republish or refresh the score.
+      allow update: if isOwner(entryId)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['avatar'])
+        && hasSavedAvatar();
+      // Leaving the leaderboard.
+      allow delete: if isOwner(entryId);
+    }
+
+    match /groups/{groupId} {
+      function isRename() {
+        return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name'])
+          && request.resource.data.name is string
+          && request.resource.data.name.size() > 0
+          && request.resource.data.name.size() <= 80;
+      }
+
+      // One-time claim for groups created before key sharing: the first member
+      // device to claim generates key v1. Write-once, so a second claimer is denied.
+      // Also backfills keyVersion = 1 on legacy docs that lack it.
+      function isKeyBootstrapClaim() {
+        return !('keyBootstrapKeyId' in resource.data)
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['keyBootstrapKeyId', 'keyVersion'])
+          && request.resource.data.keyBootstrapKeyId is string
+          && request.resource.data.keyBootstrapKeyId.matches('^[0-9a-f]{32}$')
+          && request.resource.data.keyVersion == 1
+          && resource.data.get('keyVersion', 1) == 1;
+      }
+
+      allow read: if isSignedIn() && request.auth.uid in resource.data.memberIds;
+
+      // Creator is the only initial member. Membership changes go through the
+      // acceptGroupInvite Cloud Function (Admin SDK bypasses these rules).
+      allow create: if isSignedIn()
+        && request.resource.data.keys().hasOnly(
+          ['name', 'memberIds', 'createdBy', 'keyVersion', 'keyBootstrapKeyId', 'createdAtMs'])
+        && request.resource.data.keyBootstrapKeyId.matches('^[0-9a-f]{32}$')
+        && request.resource.data.memberIds == [request.auth.uid]
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.keyVersion == 1
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 80;
+
+      // Members may rename; membership and keyVersion are server-controlled.
+      allow update: if isSignedIn()
+        && request.auth.uid in resource.data.memberIds
+        && (isRename() || isKeyBootstrapClaim());
+
+      match /messages/{messageId} {
+        allow read: if isGroupMember(groupId);
+        allow create: if isGroupMember(groupId)
+          && request.resource.data.senderId == request.auth.uid
+          && request.resource.data.ciphertext is string
+          && request.resource.data.ciphertext.size() <= 65536
+          && request.resource.data.keyVersion == groupData(groupId).keyVersion;
+        allow update, delete: if false;
+      }
+
+      // Group keys wrapped per recipient device (ciphertext only).
+      // Doc id = {recipientUid}_{recipientKeyId}_v{keyVersion}.
+      match /memberKeys/{memberKeyId} {
+        // Wrapped keys are useless without the recipient's private key; members may
+        // read all of them to work out which devices still need a copy.
+        allow read: if isGroupMember(groupId);
+
+        // Create-only: first valid wrap wins, so nobody can overwrite a good copy.
+        allow create: if isGroupMember(groupId)
+          && request.resource.data.keys().hasOnly([
+            'recipientUid', 'recipientKeyId', 'keyVersion',
+            'ephemeralPublicKey', 'wrappedKey', 'wrappedBy', 'createdAtMs'])
+          && request.resource.data.wrappedBy == request.auth.uid
+          && request.resource.data.recipientUid in groupData(groupId).memberIds
+          && request.resource.data.keyVersion == groupData(groupId).keyVersion
+          && memberKeyId == request.resource.data.recipientUid + '_'
+               + request.resource.data.recipientKeyId + '_v'
+               + string(request.resource.data.keyVersion)
+          && exists(/databases/$(database)/documents/users/$(request.resource.data.recipientUid)/devices/$(request.resource.data.recipientKeyId))
+          && request.resource.data.ephemeralPublicKey is string
+          && request.resource.data.ephemeralPublicKey.size() <= 256
+          && request.resource.data.wrappedKey is string
+          && request.resource.data.wrappedKey.size() <= 128
+          && request.resource.data.createdAtMs is int;
+
+        // The recipient may discard a copy that fails to unwrap so it can be re-wrapped.
+        allow delete: if isSignedIn() && resource.data.recipientUid == request.auth.uid;
+        allow update: if false;
+      }
+    }
+
+    // Invites are created and redeemed only via Cloud Functions.
+    match /groupInvites/{code} {
+      allow read, write: if false;
+    }
+  }
+}
