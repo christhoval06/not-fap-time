@@ -15,3 +15,4 @@ export * from './PresetAvatarView';
 export * from './useReducedMotion';
 export * from './HeaderAvatarContext';
 export * from './Skeleton';
+export * from './SegmentedControl';

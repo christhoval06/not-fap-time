@@ -11,17 +11,25 @@ import {
 } from '@react-native-firebase/firestore';
 import { AppError, err, ok, Result } from '@core/errors/AppError';
 import { AuthRepository } from '@features/auth/domain/repository/AuthRepository';
-import { LeaderboardEntry } from '@features/leaderboard/domain/entities/LeaderboardEntry';
+import {
+  LeaderboardEntry,
+  LeaderboardMetric,
+} from '@features/leaderboard/domain/entities/LeaderboardEntry';
 import { LeaderboardStats } from '@features/leaderboard/domain/entities/LeaderboardStats';
 import { LeaderboardRepository } from '@features/leaderboard/domain/repository/LeaderboardRepository';
 import { avatarDocument } from '@features/profile/data/datasources/FirestoreAvatarDataSource';
 import { PresetAvatarModel } from '@features/profile/data/models/PresetAvatarModel';
+import { pointsSummaryDocument } from '@features/challenges/data/datasources/FirestoreChallengesDataSource';
+import { PointsSummaryModel } from '@features/challenges/data/models/PointsSummaryModel';
 import { LeaderboardEntryModel } from '../models/LeaderboardEntryModel';
 
 export class FirebaseLeaderboardRepository implements LeaderboardRepository {
   constructor(private readonly authRepository: AuthRepository) {}
 
-  async getTopEntries(limitCount = 50): Promise<Result<LeaderboardEntry[]>> {
+  async getTopEntries(
+    limitCount = 50,
+    sortBy: LeaderboardMetric = 'streak',
+  ): Promise<Result<LeaderboardEntry[]>> {
     const authResult = await this.authRepository.ensureSignedIn();
     if (!authResult.ok) {
       return authResult;
@@ -32,7 +40,7 @@ export class FirebaseLeaderboardRepository implements LeaderboardRepository {
       const leaderboardRef = collection(db, 'leaderboard');
       const topQuery = query(
         leaderboardRef,
-        orderBy('currentDays', 'desc'),
+        orderBy(sortBy === 'points' ? 'points' : 'currentDays', 'desc'),
         limit(limitCount),
       );
 
@@ -78,8 +86,12 @@ export class FirebaseLeaderboardRepository implements LeaderboardRepository {
         }
         const snapshot = await transaction.get(avatarDocument(db, uid));
         const avatar = PresetAvatarModel.fromRaw(snapshot.data());
+        const pointsSnapshot = await transaction.get(
+          pointsSummaryDocument(db, uid),
+        );
+        const points = PointsSummaryModel.fromRaw(pointsSnapshot.data());
         transaction.set(entryRef, {
-          ...LeaderboardEntryModel.toDto(uid, stats, handle),
+          ...LeaderboardEntryModel.toDto(uid, stats, handle, points),
           ...(avatar ? { avatar: PresetAvatarModel.toDto(avatar) } : {}),
           updatedAt: serverTimestamp(),
         });

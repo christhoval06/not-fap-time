@@ -13,6 +13,7 @@ export interface LeaderboardEntryDto {
   handle: string;
   currentDays: number;
   bestDays: number;
+  points: number;
 }
 
 export const LeaderboardEntryModel = {
@@ -35,6 +36,10 @@ export const LeaderboardEntryModel = {
       handle,
       currentDays,
       bestDays,
+      points:
+        typeof raw?.points === 'number' && Number.isFinite(raw.points)
+          ? raw.points
+          : 0,
       rank,
       isCurrentUser: docId === currentUid,
       avatar: PresetAvatarModel.fromRaw(raw?.avatar) ?? DEFAULT_AVATAR,
@@ -45,11 +50,13 @@ export const LeaderboardEntryModel = {
     uid: string,
     stats: LeaderboardStats,
     handle: string | null,
+    points: number,
   ): LeaderboardEntryDto {
     return {
       handle: handle ?? buildAnonymousHandle(uid),
       currentDays: stats.currentDays,
       bestDays: stats.bestDays,
+      points,
     };
   },
 };
