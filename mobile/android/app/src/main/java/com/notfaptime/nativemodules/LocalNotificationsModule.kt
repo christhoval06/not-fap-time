@@ -1,6 +1,9 @@
 package com.notfaptime.nativemodules
 
 import android.app.NotificationManager
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
@@ -87,6 +90,31 @@ class LocalNotificationsModule(private val reactContext: ReactApplicationContext
         val delay = (reminder.fireAt - System.currentTimeMillis()).coerceIn(0L, 60_000L)
         Handler(Looper.getMainLooper()).postDelayed({ ReminderNotifier.post(context, reminder) }, delay)
         promise.resolve(if (soundDisabled) "soundDisabled" else "sent")
+    }
+
+    /** Whether reminders can fire at the exact minute (Android 12+ "Alarms & reminders" access). */
+    @ReactMethod
+    fun canScheduleExactAlarms(promise: Promise) {
+        promise.resolve(ReminderStore.canScheduleExact(reactContext.applicationContext))
+    }
+
+    /** Opens the system "Alarms & reminders" page for this app. */
+    @ReactMethod
+    fun openExactAlarmSettings(promise: Promise) {
+        try {
+            val intent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM)
+                    .setData(Uri.parse("package:${reactContext.packageName}"))
+            } else {
+                Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+                    .setData(Uri.parse("package:${reactContext.packageName}"))
+            }
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            reactContext.startActivity(intent)
+            promise.resolve(null)
+        } catch (e: Exception) {
+            promise.reject("E_SETTINGS", e.message, e)
+        }
     }
 
     private fun saveChannels(channels: ReadableMap) {

@@ -822,6 +822,8 @@
       "time": "Hora del recordatorio",
       "timeA11y": "Hora del recordatorio, {{time}}",
       "timeHint": "Abre una lista de horas para elegir",
+      "exactTitle": "Los recordatorios pueden llegar tarde",
+      "exactDesc": "Permite \"Alarmas y recordatorios\" para que lleguen a la hora exacta",
       "permissionOff": "Las notificaciones están desactivadas",
       "permissionOffDesc": "Permite las notificaciones en los ajustes del sistema para recibir recordatorios",
       "testSoundDisabled": "El sonido de las notificaciones está desactivado en los ajustes del sistema.",

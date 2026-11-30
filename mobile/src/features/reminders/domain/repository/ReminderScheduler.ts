@@ -18,6 +18,13 @@ export interface ReminderScheduler {
     fireDates: Date[],
     delivery: ReminderDelivery,
   ): Promise<Result<void>>;
+  /**
+   * Whether queued reminders fire at the exact minute. False on Android 12+
+   * without "Alarms & reminders" access: they still fire, possibly late.
+   */
+  canFireOnTime(): Promise<boolean>;
+  /** Opens the system page where the user can grant on-time delivery. */
+  openOnTimeSettings(): Promise<void>;
   /** Shows one sample reminder at `fireAt`, leaving the daily queue untouched. */
   sendTest(
     fireAt: Date,

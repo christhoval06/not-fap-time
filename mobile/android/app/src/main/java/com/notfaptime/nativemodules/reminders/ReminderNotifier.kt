@@ -31,7 +31,7 @@ object ReminderNotifier {
             .setGroup(item.group)
             // Keep the lock screen discreet: show the title only.
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
-            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
         contentIntent?.let { builder.setContentIntent(it) }
         // Pre-Oreo has no channels: sound is set per notification.
         if (item.sound) builder.setSound(ReminderStore.soundUri(context)) else builder.setSilent(true)

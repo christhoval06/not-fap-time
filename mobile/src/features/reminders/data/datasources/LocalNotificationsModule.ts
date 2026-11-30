@@ -36,6 +36,12 @@ export interface LocalNotificationsNativeModule {
   ): Promise<'sent' | 'soundDisabled' | null>;
 }
 
+/** Android-only extras for exact alarm timing (Android 12+). */
+export interface ExactAlarmNativeModule {
+  canScheduleExactAlarms(): Promise<boolean>;
+  openExactAlarmSettings(): Promise<void>;
+}
+
 export const localNotificationsModule = NativeModules.LocalNotificationsModule as
-  | LocalNotificationsNativeModule
+  | (LocalNotificationsNativeModule & Partial<ExactAlarmNativeModule>)
   | undefined;

@@ -94,6 +94,7 @@ import { NativeReminderScheduler } from '@features/reminders/data/repository/Nat
 import { StreakCheckInStatusProvider } from '@features/reminders/data/repository/StreakCheckInStatusProvider';
 import { GetReminderSettingsUseCase } from '@features/reminders/domain/usecases/GetReminderSettingsUseCase';
 import { SendTestReminderUseCase } from '@features/reminders/domain/usecases/SendTestReminderUseCase';
+import { ReminderTimingUseCase } from '@features/reminders/domain/usecases/ReminderTimingUseCase';
 import { SyncCheckInRemindersUseCase } from '@features/reminders/domain/usecases/SyncCheckInRemindersUseCase';
 import { UpdateReminderSettingsUseCase } from '@features/reminders/domain/usecases/UpdateReminderSettingsUseCase';
 import { buildSquadDependencies } from './squads';
@@ -296,6 +297,7 @@ export const container = {
       syncReminders,
     ),
     sync: syncReminders,
+    timing: new ReminderTimingUseCase(reminderScheduler),
     sendTest: new SendTestReminderUseCase(
       reminderSettingsRepository,
       reminderScheduler,

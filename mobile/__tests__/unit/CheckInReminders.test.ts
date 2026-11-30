@@ -15,6 +15,7 @@ import {
 import { ReminderSettingsRepository } from '@features/reminders/domain/repository/ReminderSettingsRepository';
 import { SyncCheckInRemindersUseCase } from '@features/reminders/domain/usecases/SyncCheckInRemindersUseCase';
 import { SendTestReminderUseCase } from '@features/reminders/domain/usecases/SendTestReminderUseCase';
+import { ReminderTimingUseCase } from '@features/reminders/domain/usecases/ReminderTimingUseCase';
 import { UpdateReminderSettingsUseCase } from '@features/reminders/domain/usecases/UpdateReminderSettingsUseCase';
 import { reminderSettingsFromJson } from '@features/reminders/data/models/ReminderSettingsModel';
 
@@ -70,6 +71,14 @@ class FakeScheduler implements ReminderScheduler {
   ): Promise<Result<TestReminderDelivery>> {
     this.test = { fireAt, delivery };
     return ok(this.testDelivery);
+  }
+  public onTime = true;
+  public openedOnTimeSettings = false;
+  async canFireOnTime() {
+    return this.onTime;
+  }
+  async openOnTimeSettings() {
+    this.openedOnTimeSettings = true;
   }
 }
 
@@ -309,5 +318,36 @@ describe('SendTestReminderUseCase', () => {
     expect(scheduler.prompted).toBe(true);
     expect(result).toEqual(ok('permissionDenied'));
     expect(scheduler.test).toBeNull();
+  });
+});
+
+describe('ReminderTimingUseCase', () => {
+  it('reports late-capable delivery and opens the fix', async () => {
+    const scheduler = new FakeScheduler();
+    scheduler.onTime = false;
+    const timing = new ReminderTimingUseCase(scheduler);
+    expect(await timing.isOnTime()).toBe(false);
+    await timing.openSettings();
+    expect(scheduler.openedOnTimeSettings).toBe(true);
+  });
+});
+
+describe('8:00 AM reminder scheduling', () => {
+  it('fires today at 8:00 when set before 8 and not yet checked in', () => {
+    const dates = computeReminderDates(
+      { ...DEFAULT_REMINDER_SETTINGS, hour: 8 },
+      null,
+      at(7, 55),
+    );
+    expect(dates[0]).toEqual(at(8));
+  });
+
+  it('starts tomorrow when today is already checked in', () => {
+    const dates = computeReminderDates(
+      { ...DEFAULT_REMINDER_SETTINGS, hour: 8 },
+      '2026-11-28',
+      at(7, 55),
+    );
+    expect(dates[0]).toEqual(new Date(2026, 10, 29, 8, 0));
   });
 });

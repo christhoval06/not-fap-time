@@ -18,6 +18,7 @@ export function useReminderSettings() {
   const [status, setStatus] = useState<ReminderSyncStatus | null>(null);
   const [error, setError] = useState(false);
   const [testState, setTestState] = useState<TestNotificationState>(null);
+  const [onTime, setOnTime] = useState(true);
   const latest = useRef(settings);
 
   useEffect(() => {
@@ -27,10 +28,17 @@ export function useReminderSettings() {
   useEffect(() => {
     let active = true;
     const refreshStatus = () =>
-      container.reminders.sync.execute().then(result => {
-        if (active && result.ok) {
+      Promise.all([
+        container.reminders.sync.execute(),
+        container.reminders.timing.isOnTime(),
+      ]).then(([result, exact]) => {
+        if (!active) {
+          return;
+        }
+        if (result.ok) {
           setStatus(result.data);
         }
+        setOnTime(exact);
       });
     void container.reminders.getSettings.execute().then(result => {
       if (active && result.ok) {
@@ -38,7 +46,7 @@ export function useReminderSettings() {
       }
     });
     void refreshStatus();
-    // Pick up a permission granted in system settings while the app was away.
+    // Pick up permissions granted in system settings while the app was away.
     const sub = AppState.addEventListener('change', state => {
       if (state === 'active') {
         void refreshStatus();
@@ -101,9 +109,15 @@ export function useReminderSettings() {
     void Linking.openSettings();
   }, []);
 
+  const openOnTimeSettings = useCallback(() => {
+    void container.reminders.timing.openSettings();
+  }, []);
+
   return {
     settings,
     permissionDenied: settings.enabled && status === 'permissionDenied',
+    mayArriveLate: settings.enabled && status === 'scheduled' && !onTime,
+    openOnTimeSettings,
     error,
     setEnabled,
     setTime,

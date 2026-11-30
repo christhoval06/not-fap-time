@@ -871,6 +871,8 @@
       "time": "Reminder time",
       "timeA11y": "Reminder time, {{time}}",
       "timeHint": "Opens a list of times to choose from",
+      "exactTitle": "Reminders may arrive late",
+      "exactDesc": "Allow \"Alarms & reminders\" so they arrive at the exact time",
       "permissionOff": "Notifications are off",
       "permissionOffDesc": "Allow notifications in system settings to get reminders",
       "sound": "Reminder sound",
