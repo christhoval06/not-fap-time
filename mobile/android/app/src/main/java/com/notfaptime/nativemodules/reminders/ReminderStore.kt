@@ -9,6 +9,7 @@ import android.content.Intent
 import android.media.AudioAttributes
 import android.net.Uri
 import android.os.Build
+import com.notfaptime.R
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -27,10 +28,16 @@ data class StoredReminder(
  * Only neutral notification copy and timestamps are stored.
  */
 object ReminderStore {
-    // A channel's sound is fixed once created, so sound on/off are two channels.
-    const val CHANNEL_SOUND = "checkin_reminders_sound"
-    const val CHANNEL_SILENT = "checkin_reminders_silent"
-    private const val LEGACY_CHANNEL = "checkin_reminders"
+    // A channel's sound and importance are fixed once created (and survive delete +
+    // recreate under the same id), so any change to them needs a new channel id.
+    // Sound on/off are two channels for the same reason.
+    const val CHANNEL_SOUND = "checkin_reminders_sound_v2"
+    const val CHANNEL_SILENT = "checkin_reminders_silent_v2"
+    private val LEGACY_CHANNELS = listOf(
+        "checkin_reminders",
+        "checkin_reminders_sound",
+        "checkin_reminders_silent",
+    )
     private const val PREFS = "notfap_local_reminders"
     private const val KEY_ITEMS = "items"
     private const val KEY_CHANNEL_NAME = "channel_name"
@@ -39,7 +46,7 @@ object ReminderStore {
     fun channelFor(sound: Boolean) = if (sound) CHANNEL_SOUND else CHANNEL_SILENT
 
     fun soundUri(context: Context): Uri =
-        Uri.parse("android.resource://${context.packageName}/raw/reminder")
+        Uri.parse("android.resource://${context.packageName}/${R.raw.reminder}")
 
     fun load(context: Context): List<StoredReminder> {
         val raw = prefs(context).getString(KEY_ITEMS, null) ?: return emptyList()
@@ -92,13 +99,14 @@ object ReminderStore {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val prefs = prefs(context)
         val manager = context.getSystemService(NotificationManager::class.java) ?: return
-        manager.deleteNotificationChannel(LEGACY_CHANNEL)
+        LEGACY_CHANNELS.forEach { manager.deleteNotificationChannel(it) }
         // createNotificationChannel is idempotent and updates the name on language change.
         manager.createNotificationChannel(
             NotificationChannel(
                 CHANNEL_SOUND,
                 prefs.getString(KEY_CHANNEL_NAME, null) ?: "Reminders",
-                NotificationManager.IMPORTANCE_DEFAULT,
+                // High: plays the sound and shows a heads-up banner.
+                NotificationManager.IMPORTANCE_HIGH,
             ).apply {
                 setSound(
                     soundUri(context),
@@ -113,19 +121,38 @@ object ReminderStore {
             NotificationChannel(
                 CHANNEL_SILENT,
                 prefs.getString(KEY_SILENT_CHANNEL_NAME, null) ?: "Reminders (silent)",
-                NotificationManager.IMPORTANCE_DEFAULT,
-            ).apply { setSound(null, null) },
+                NotificationManager.IMPORTANCE_HIGH,
+            ).apply {
+                setSound(null, null)
+                enableVibration(false)
+            },
         )
     }
 
+    /** Android 12+ needs the "Alarms & reminders" special access for exact alarms. */
+    fun canScheduleExact(context: Context): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return true
+        val alarmManager = context.getSystemService(AlarmManager::class.java) ?: return false
+        return alarmManager.canScheduleExactAlarms()
+    }
+
+    /**
+     * Exact when allowed, so the reminder lands at the minute the user picked.
+     * Otherwise inexact: the system may batch it and deliver it late, but it
+     * still fires, including in Doze.
+     */
     fun arm(context: Context, item: StoredReminder) {
         val alarmManager = context.getSystemService(AlarmManager::class.java) ?: return
-        // Inexact-while-idle is fine for a daily nudge and needs no exact-alarm permission.
-        alarmManager.setAndAllowWhileIdle(
-            AlarmManager.RTC_WAKEUP,
-            item.fireAt,
-            pendingIntent(context, item.id),
-        )
+        val operation = pendingIntent(context, item.id)
+        try {
+            if (canScheduleExact(context)) {
+                alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, item.fireAt, operation)
+                return
+            }
+        } catch (e: SecurityException) {
+            // Access revoked between the check and the call; fall through to inexact.
+        }
+        alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, item.fireAt, operation)
     }
 
     fun disarm(context: Context, id: String) {

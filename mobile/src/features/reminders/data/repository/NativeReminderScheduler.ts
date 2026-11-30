@@ -8,6 +8,7 @@ import {
   TestReminderDelivery,
 } from '@features/reminders/domain/repository/ReminderScheduler';
 import {
+  ExactAlarmNativeModule,
   LocalNotificationsNativeModule,
   localNotificationsModule,
 } from '../datasources/LocalNotificationsModule';
@@ -38,7 +39,9 @@ const toPermission = (raw: string): NotificationPermission =>
 export class NativeReminderScheduler implements ReminderScheduler {
   constructor(
     private readonly content: () => ReminderContent,
-    private readonly native: LocalNotificationsNativeModule | undefined = localNotificationsModule,
+    private readonly native:
+      | (LocalNotificationsNativeModule & Partial<ExactAlarmNativeModule>)
+      | undefined = localNotificationsModule,
   ) {}
 
   async getPermission(): Promise<NotificationPermission> {
@@ -123,6 +126,26 @@ export class NativeReminderScheduler implements ReminderScheduler {
       return err(
         new AppError('UNKNOWN_ERROR', 'Could not send test notification', e),
       );
+    }
+  }
+
+  async canFireOnTime(): Promise<boolean> {
+    // iOS calendar triggers are always on time; only Android 12+ gates exact alarms.
+    if (Platform.OS !== 'android' || !this.native?.canScheduleExactAlarms) {
+      return true;
+    }
+    try {
+      return await this.native.canScheduleExactAlarms();
+    } catch {
+      return true;
+    }
+  }
+
+  async openOnTimeSettings(): Promise<void> {
+    try {
+      await this.native?.openExactAlarmSettings?.();
+    } catch {
+      // Nothing more to do if the settings page can't open.
     }
   }
 }

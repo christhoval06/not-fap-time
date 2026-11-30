@@ -1,6 +1,13 @@
 import React, { useState } from 'react';
 import { Text } from 'react-native';
-import { Bell, BellOff, BellRing, Clock, Music } from 'lucide-react-native';
+import {
+  AlarmClock,
+  Bell,
+  BellOff,
+  BellRing,
+  Clock,
+  Music,
+} from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '@core/theme';
 import { SettingsGroup, SettingsRow, ToggleRow } from '@core/ui';
@@ -30,6 +37,8 @@ export function ReminderSettingsGroup(): React.JSX.Element {
   const {
     settings,
     permissionDenied,
+    mayArriveLate,
+    openOnTimeSettings,
     error,
     setEnabled,
     setTime,
@@ -73,6 +82,14 @@ export function ReminderSettingsGroup(): React.JSX.Element {
             </Text>
           }
         />
+        {mayArriveLate ? (
+          <SettingsRow
+            icon={<AlarmClock color={theme.colors.reset} size={18} />}
+            title={t('reminders.settings.exactTitle')}
+            subtitle={t('reminders.settings.exactDesc')}
+            onPress={openOnTimeSettings}
+          />
+        ) : null}
         <ToggleRow
           icon={<Music color={iconColor} size={18} />}
           title={t('reminders.settings.sound')}
