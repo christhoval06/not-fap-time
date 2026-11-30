@@ -44,7 +44,7 @@ export function LeaderboardRankings({
     today,
   } = rankings;
   const noFriends = scope === 'friends' && friendCount === 0;
-  const visible = scope !== 'squads' && !loading && !error && !noFriends;
+  const visible = !loading && !error && !noFriends;
   const community = visible ? entries.slice(3) : [];
   const podium = visible ? entries.slice(0, 3) : [];
 
@@ -61,10 +61,7 @@ export function LeaderboardRankings({
       }}
       ListHeaderComponent={
         <View style={{ gap: theme.spacing.md }}>
-          {scope === 'squads' ? <RankingsState state="squads" /> : null}
-          {scope !== 'squads' && loading ? (
-            <RankingsState state="loading" />
-          ) : null}
+          {loading ? <RankingsState state="loading" /> : null}
           {!loading && error ? (
             <RankingsState state="error" onPress={() => void refresh()} />
           ) : null}

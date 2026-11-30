@@ -10,6 +10,7 @@ import { AcceptGroupInviteUseCase } from '@features/groups/domain/usecases/Accep
 import { CreateGroupInviteUseCase } from '@features/groups/domain/usecases/CreateGroupInviteUseCase';
 import { CreateGroupUseCase } from '@features/groups/domain/usecases/CreateGroupUseCase';
 import { SyncGroupKeysUseCase } from '@features/groups/domain/usecases/SyncGroupKeysUseCase';
+import { GetGroupUseCase } from '@features/groups/domain/usecases/GetGroupUseCase';
 import { GetMyGroupsUseCase } from '@features/groups/domain/usecases/GetMyGroupsUseCase';
 
 import { AsyncStorageDailyAnchorsRepository } from '@features/anchors/data/repository/AsyncStorageDailyAnchorsRepository';
@@ -95,6 +96,7 @@ import { GetReminderSettingsUseCase } from '@features/reminders/domain/usecases/
 import { SendTestReminderUseCase } from '@features/reminders/domain/usecases/SendTestReminderUseCase';
 import { SyncCheckInRemindersUseCase } from '@features/reminders/domain/usecases/SyncCheckInRemindersUseCase';
 import { UpdateReminderSettingsUseCase } from '@features/reminders/domain/usecases/UpdateReminderSettingsUseCase';
+import { buildSquadDependencies } from './squads';
 
 const cryptoService = new NativeE2ECryptoService();
 const authRepository = new FirebaseAuthRepository();
@@ -237,7 +239,12 @@ export const container = {
       leaderboardRepository,
     ),
   },
+  squads: buildSquadDependencies(
+    authRepository,
+    new ProfileHandleProvider(handleRepository),
+  ),
   groups: {
+    getGroup: new GetGroupUseCase(groupRepository),
     getMyGroups: new GetMyGroupsUseCase(groupRepository),
     createGroup: new CreateGroupUseCase(
       groupRepository,

@@ -1,21 +1,10 @@
-import { useCallback, useEffect, useState } from 'react';
+import { AppState } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
+import { useCallback, useRef, useState } from 'react';
 import { container } from '@core/di/container';
 import { hapticsService } from '@core/haptics/HapticsService';
 import { Group } from '@features/groups/domain/entities/Group';
 import { JoinedGroup } from '@features/groups/domain/entities/GroupInvite';
-
-interface UseGroupsState {
-  groups: Group[];
-  loading: boolean;
-  creating: boolean;
-  joining: boolean;
-  joinFailed: boolean;
-  error: string | null;
-  refresh: () => Promise<void>;
-  createGroup: (name: string) => Promise<boolean>;
-  joinGroup: (code: string) => Promise<JoinedGroup | null>;
-  clearJoinError: () => void;
-}
 
 /**
  * Background key distribution: any member holding a group key wraps it for
@@ -27,7 +16,7 @@ function syncKeysInBackground(groups: Group[]): void {
   }
 }
 
-export function useGroups(): UseGroupsState {
+export function useGroups() {
   const [groups, setGroups] = useState<Group[]>([]);
   const [loading, setLoading] = useState(true);
   const [creating, setCreating] = useState(false);
@@ -35,47 +24,33 @@ export function useGroups(): UseGroupsState {
   const [joinFailed, setJoinFailed] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const load = useCallback(async (isCancelled: () => boolean = () => false) => {
+  const sequence = useRef(0);
+  const load = useCallback(async () => {
+    const id = ++sequence.current;
     const result = await container.groups.getMyGroups.execute();
-    if (isCancelled()) {
-      return;
-    }
+    if (id !== sequence.current) return;
     if (result.ok) {
       setGroups(result.data);
       setError(null);
       syncKeysInBackground(result.data);
     } else {
-      setError(result.error.message);
+      setError(result.error.code);
     }
     setLoading(false);
   }, []);
 
-  useEffect(() => {
-    let cancelled = false;
-    const initial = async () => {
-      const result = await container.groups.getMyGroups.execute();
-      if (cancelled) {
-        return;
-      }
-      if (result.ok) {
-        setGroups(result.data);
-        syncKeysInBackground(result.data);
-      } else {
-        setError(result.error.message);
-      }
-      setLoading(false);
-    };
-    void initial();
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  const refresh = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    await load();
-  }, [load]);
+  useFocusEffect(
+    useCallback(() => {
+      void load();
+      const listener = AppState.addEventListener('change', state => {
+        if (state === 'active') void load();
+      });
+      return () => {
+        sequence.current++;
+        listener.remove();
+      };
+    }, [load]),
+  );
 
   const createGroup = useCallback(async (name: string) => {
     setCreating(true);
@@ -83,16 +58,21 @@ export function useGroups(): UseGroupsState {
     setCreating(false);
     if (result.ok) {
       hapticsService.success();
-      setGroups((prev) => [result.data, ...prev]);
+      sequence.current++;
+      setError(null);
+      setLoading(false);
+      setGroups(prev => [
+        result.data,
+        ...prev.filter(group => group.id !== result.data.id),
+      ]);
       return true;
     }
     hapticsService.error();
-    setError(result.error.message);
     return false;
   }, []);
 
   const joinGroup = useCallback(
-    async (code: string) => {
+    async (code: string): Promise<JoinedGroup | null> => {
       setJoining(true);
       setJoinFailed(false);
       const result = await container.groups.acceptInvite.execute(code);
@@ -118,7 +98,7 @@ export function useGroups(): UseGroupsState {
     joining,
     joinFailed,
     error,
-    refresh,
+    refresh: load,
     createGroup,
     joinGroup,
     clearJoinError,

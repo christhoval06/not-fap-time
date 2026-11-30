@@ -8,10 +8,12 @@ import { useTheme } from '@core/theme';
 import { IconButton } from '@core/ui';
 import { ChallengesScreen } from '@features/challenges/presentation/screens/ChallengesScreen';
 import { FriendsScreen } from '@features/friends/presentation/screens/FriendsScreen';
+import { SquadDetailsScreen } from '@features/groups/presentation/screens/SquadDetailsScreen';
 import { LeaderboardScreen } from '@features/leaderboard/presentation/screens/LeaderboardScreen';
 
 export type RanksStackParamList = {
   LeaderboardHome: undefined;
+  SquadDetails: { groupId: string };
   Challenges: undefined;
   Friends: undefined;
 };
@@ -37,6 +39,11 @@ export function RanksStack(): React.JSX.Element {
         name="LeaderboardHome"
         component={LeaderboardScreen}
         options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name="SquadDetails"
+        component={SquadDetailsScreen}
+        options={{ title: t('squads.detailsTitle') }}
       />
       <Stack.Screen
         name="Challenges"

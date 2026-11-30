@@ -3,7 +3,13 @@ import { Modal, Share, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { hapticsService } from '@core/haptics/HapticsService';
 import { useTheme } from '@core/theme';
-import { AppButton, Skeleton, SkeletonGroup, SkeletonText, SurfaceCard } from '@core/ui';
+import {
+  AppButton,
+  Skeleton,
+  SkeletonGroup,
+  SkeletonText,
+  SurfaceCard,
+} from '@core/ui';
 import { formatInviteCode } from '@features/groups/domain/entities/GroupInvite';
 import { useGroupInvite } from '../hooks/useGroupInvite';
 
@@ -13,10 +19,15 @@ interface InviteModalProps {
   onClose: () => void;
 }
 
-export function InviteModal({ groupId, visible, onClose }: InviteModalProps): React.JSX.Element {
+export function InviteModal({
+  groupId,
+  visible,
+  onClose,
+}: InviteModalProps): React.JSX.Element {
   const { theme } = useTheme();
   const { t, i18n } = useTranslation();
-  const { invite, generating, failed, generate, reset } = useGroupInvite(groupId);
+  const { invite, generating, failed, generate, reset } =
+    useGroupInvite(groupId);
 
   const close = () => {
     reset();
@@ -37,9 +48,19 @@ export function InviteModal({ groupId, visible, onClose }: InviteModalProps): Re
         }
       }}
     >
-      <View style={[styles.backdrop, { backgroundColor: `${theme.colors.background}E6`, padding: theme.spacing.lg }]}>
+      <View
+        style={[
+          styles.backdrop,
+          {
+            backgroundColor: `${theme.colors.background}E6`,
+            padding: theme.spacing.lg,
+          },
+        ]}
+      >
         <SurfaceCard elevated style={{ gap: theme.spacing.md }}>
-          <Text style={[theme.typography.h2, { color: theme.colors.textPrimary }]}>
+          <Text
+            style={[theme.typography.h2, { color: theme.colors.textPrimary }]}
+          >
             {t('chat.invite.title')}
           </Text>
 
@@ -48,11 +69,13 @@ export function InviteModal({ groupId, visible, onClose }: InviteModalProps): Re
               accessibilityLabel={t('chat.invite.generating')}
               style={{ gap: theme.spacing.sm }}
             >
-              <Skeleton height={44} radius="md" />
+              <Skeleton height={theme.spacing.xxl} radius="md" />
               <SkeletonText lines={1} />
             </SkeletonGroup>
           ) : failed ? (
-            <Text style={[theme.typography.body, { color: theme.colors.reset }]}>
+            <Text
+              style={[theme.typography.body, { color: theme.colors.reset }]}
+            >
               {t('chat.invite.error')}
             </Text>
           ) : invite ? (
@@ -60,11 +83,23 @@ export function InviteModal({ groupId, visible, onClose }: InviteModalProps): Re
               <Text
                 selectable
                 accessibilityLabel={invite.code.split('').join(' ')}
-                style={[theme.typography.h1, styles.code, { color: theme.colors.primary }]}
+                style={[
+                  theme.typography.h1,
+                  styles.code,
+                  {
+                    color: theme.colors.primary,
+                    letterSpacing: theme.spacing.xs,
+                  },
+                ]}
               >
                 {code}
               </Text>
-              <Text style={[theme.typography.caption, { color: theme.colors.textSecondary }]}>
+              <Text
+                style={[
+                  theme.typography.caption,
+                  { color: theme.colors.textSecondary },
+                ]}
+              >
                 {t('chat.invite.body', {
                   date: invite.expiresAt.toLocaleString(i18n.language),
                 })}
@@ -73,13 +108,19 @@ export function InviteModal({ groupId, visible, onClose }: InviteModalProps): Re
                 label={t('chat.invite.share')}
                 onPress={() => {
                   hapticsService.tap();
-                  void Share.share({ message: t('chat.invite.shareMessage', { code }) });
+                  void Share.share({
+                    message: t('chat.invite.shareMessage', { code }),
+                  });
                 }}
               />
             </>
           ) : null}
 
-          <AppButton label={t('chat.invite.close')} variant="secondary" onPress={close} />
+          <AppButton
+            label={t('chat.invite.close')}
+            variant="secondary"
+            onPress={close}
+          />
         </SurfaceCard>
       </View>
     </Modal>
@@ -88,5 +129,5 @@ export function InviteModal({ groupId, visible, onClose }: InviteModalProps): Re
 
 const styles = StyleSheet.create({
   backdrop: { flex: 1, justifyContent: 'center' },
-  code: { textAlign: 'center', letterSpacing: 4 },
+  code: { textAlign: 'center' },
 });
